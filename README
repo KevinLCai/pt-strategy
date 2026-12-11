@@ -42,3 +42,4 @@ python -m ipykernel install --user --name=pt-strategy --display-name="Python (pt
 
 Use of AI tools:
 - I used Cursor CLI to speed up the writing on Jupyter Notebooks, data visualisations and manipulation. Checking each output line by line before trusting the python code and data to ensure accuracy.
+- Additionally, Grok Bot was used to refine the investment thesis, and research facts regarding issuers. I have included citations and links that support the underlying evidence rather than blindly trusting the LLM as gospel. 
