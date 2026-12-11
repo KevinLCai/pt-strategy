@@ -1,0 +1,44 @@
+Pendle PT risk premium strategy.
+
+## Setup
+
+From the repo root:
+
+1. Create a virtual environment:
+
+```bash
+python3 -m venv .venv
+```
+
+2. Activate it (run this in every new shell before working in the project):
+
+```bash
+source .venv/bin/activate
+```
+
+You should see `(.venv)` in your prompt. To leave the venv later: `deactivate`.
+
+3. Install dependencies into the venv (use the venv’s pip so packages land in `.venv`, not the system Python):
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Register the venv as a Jupyter kernel (once per machine):
+
+```bash
+python -m ipykernel install --user --name=pt-strategy --display-name="Python (pt-strategy)"
+```
+
+5. In Cursor/VS Code, select the notebook kernel from the **`.venv` interpreter** (not a system/pyenv Python):
+
+   - Open the notebook → click the kernel picker (top-right)
+   - **Select Another Kernel…** → **Python Environments…**
+   - Choose `.venv` (`…/pt-strategy/.venv/bin/python`)
+
+   Or Command Palette (`Cmd+Shift+P`) → **Notebook: Select Notebook Kernel** → same path.
+
+   Then re-run the import cell. A quick check: run `import sys; print(sys.executable)` — it should end with `pt-strategy/.venv/bin/python`.
+
+Use of AI tools:
+- I used Cursor CLI to speed up the writing on Jupyter Notebooks, data visualisations and manipulation. Checking each output line by line before trusting the python code and data to ensure accuracy.
