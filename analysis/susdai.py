@@ -29,6 +29,98 @@ SY = "0x30ccf4bbee313fcd19f3e295b3ba2920a24e2f62"
 SUSDAI = "0x0b2b2b2076d95dda7817e785989fe353fe955ef9"
 USDAI = "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef"
 USDC = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+# Pendle Router V4 — same address on Arbitrum as other major chains (Hosted SDK convert `tx.to`)
+PENDLE_ROUTER = "0x888888888889758F76e7103c6CbF23ABbF58F946"
+PENDLE_ROUTER_STATIC = "0x263833d47eA3fA4a30d59B2E6C1A0e682eF1C078"
+PENDLE_MARKET_FACTORY_V3 = "0x2FCb47B58350cD377f94d3821e7373Df60bD9Ced"
+
+# Named dependency map for risk / diligence (Arbitrum).
+# `role`: why this trade touches or relies on the contract.
+CONTRACT_REGISTRY: list[dict[str, str]] = [
+    {
+        "layer": "Cash in / out",
+        "name": "USDC (native Circle)",
+        "symbol": "USDC",
+        "address": USDC,
+        "role": "Starting capital and final cash after exit; approve to Pendle Router on entry",
+    },
+    {
+        "layer": "Execution",
+        "name": "Pendle Router V4",
+        "symbol": "Router",
+        "address": PENDLE_ROUTER,
+        "role": "User entrypoint — swapExactTokenForPt / redeem; Hosted SDK routes txs here",
+    },
+    {
+        "layer": "Execution",
+        "name": "Pendle RouterStatic",
+        "symbol": "RouterStatic",
+        "address": PENDLE_ROUTER_STATIC,
+        "role": "Off-chain quotes only — no funds; not in the live tx path",
+    },
+    {
+        "layer": "Pendle market",
+        "name": "Pendle Market (LP pool)",
+        "symbol": "PLP-sUSDai-25FEB2027",
+        "address": MARKET,
+        "role": "AMM that prices PT; holds SY/PT reserves; entry & early-exit liquidity",
+    },
+    {
+        "layer": "Pendle market",
+        "name": "Principal Token",
+        "symbol": "PT-sUSDai-25FEB2027",
+        "address": PT,
+        "role": "What we buy and hold to maturity; redeems to underlying accounting unit via SY",
+    },
+    {
+        "layer": "Pendle market",
+        "name": "Yield Token",
+        "symbol": "YT-sUSDai-25FEB2027",
+        "address": YT,
+        "role": "We do not hold YT; market/PT pricing still depends on the PT–YT–SY system",
+    },
+    {
+        "layer": "Pendle market",
+        "name": "Standardized Yield",
+        "symbol": "SY-sUSDai",
+        "address": SY,
+        "role": "Pendle wrapper around sUSDai; market inventory; mint/redeem bridge PT↔sUSDai",
+    },
+    {
+        "layer": "Pendle infra",
+        "name": "Pendle Market Factory V3",
+        "symbol": "MarketFactoryV3",
+        "address": PENDLE_MARKET_FACTORY_V3,
+        "role": "Deployed the market; upgrade/factory risk is protocol-level, not day-to-day tx",
+    },
+    {
+        "layer": "Underlying (USD.AI)",
+        "name": "Staked USDai vault",
+        "symbol": "sUSDai",
+        "address": SUSDAI,
+        "role": "Yield-bearing share; NAV / credit risk lives here; SY.yieldToken; maturity exit asset",
+    },
+    {
+        "layer": "Underlying (USD.AI)",
+        "name": "USDai",
+        "symbol": "USDai",
+        "address": USDAI,
+        "role": "Vault asset (sUSDai.asset); backing / mint-redeem of the dollar token",
+    },
+    {
+        "layer": "Exit (optional)",
+        "name": "DEX aggregators (e.g. Kyber / Odos routers)",
+        "symbol": "Aggregator",
+        "address": "per-quote (not fixed)",
+        "role": "sUSDai→USDC at expiry or if Pendle convert uses enableAggregator on entry",
+    },
+]
+
+
+def contract_registry_frame() -> pd.DataFrame:
+    return pd.DataFrame(CONTRACT_REGISTRY)[
+        ["layer", "name", "symbol", "address", "role"]
+    ]
 
 EXPIRY_UTC = datetime(2027, 2, 25, tzinfo=timezone.utc)
 BOOK_NAV_USD = 1_000_000.0
@@ -478,6 +570,199 @@ def fetch_early_exit_quotes(
             time.sleep(0.4)
         path = cache_write("pendle_early_exit_quotes", rows, meta={"source": source})
         return PullResult(True, source, utc_now_iso(), rows, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
+
+
+def fetch_limit_order_book(
+    *,
+    precision_decimal: int = 1,
+    sess: requests.Session | None = None,
+) -> PullResult:
+    """Pendle limit-order book for this market (not the AMM curve).
+
+    GET /v2/limit-orders/book/{chainId}?market=…&precisionDecimal=…
+    - longYieldEntries: makers long yield (buy YT / sell PT) — supply of PT to takers
+    - shortYieldEntries: makers short yield (sell YT / buy PT) — demand for PT
+    """
+    sess = sess or _session()
+    source = f"{PENDLE_BASE}/v2/limit-orders/book/{CHAIN_ID}"
+    try:
+        resp = _request(
+            sess,
+            "GET",
+            source,
+            params={"market": MARKET, "precisionDecimal": int(precision_decimal)},
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"order book {resp.status_code}: {resp.text[:300]}")
+        payload = resp.json()
+
+        def _side(entries: list[dict[str, Any]] | None, side: str) -> list[dict[str, Any]]:
+            rows = []
+            for e in entries or []:
+                size_wei = int(e.get("limitOrderSize") or 0)
+                rows.append(
+                    {
+                        "side": side,
+                        "implied_apy": float(e.get("impliedApy") or 0),
+                        "size_py": size_wei / 1e18,
+                        "incentive_qualified_py": int(e.get("incentiveQualifiedPySize") or 0) / 1e18,
+                    }
+                )
+            return rows
+
+        long_rows = _side(payload.get("longYieldEntries"), "long_yield (sell PT / buy YT)")
+        short_rows = _side(payload.get("shortYieldEntries"), "short_yield (buy PT / sell YT)")
+        out = {
+            "precision_decimal": precision_decimal,
+            "long_yield": long_rows,
+            "short_yield": short_rows,
+            "long_yield_total_py": sum(r["size_py"] for r in long_rows),
+            "short_yield_total_py": sum(r["size_py"] for r in short_rows),
+            "raw": payload,
+        }
+        path = cache_write("pendle_order_book", out, meta={"source": source, "market": MARKET})
+        return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
+
+
+def fetch_exit_slippage_ladder(
+    sizes_usd: tuple[float, ...] | list[float] | None = None,
+    *,
+    pt_usd: float | None = None,
+    sess: requests.Session | None = None,
+) -> PullResult:
+    """PT → USDC market-exit quotes across sizes (AMM + aggregator via convert)."""
+    sess = sess or _session()
+    source = f"{PENDLE_BASE}/v3/sdk/{CHAIN_ID}/convert PT->USDC ladder"
+    sizes = list(sizes_usd or (25_000, 50_000, 100_000, 250_000, 350_000, 450_000, 500_000, 750_000, 1_000_000))
+    if pt_usd is None or pt_usd <= 0:
+        snap = fetch_market_snapshot(sess)
+        if snap.ok and snap.data:
+            pt_usd = snap.data.get("pt_usd") or snap.data.get("pt_to_underlying")
+        if pt_usd is None or pt_usd <= 0:
+            return PullResult(False, source, utc_now_iso(), error="pt_usd unavailable for exit ladder")
+    rows: list[dict[str, Any]] = []
+    try:
+        for size in sizes:
+            pt_wei = int((float(size) / float(pt_usd)) * 1e18)
+            try:
+                route = pendle_convert(PT, pt_wei, USDC, sess=sess, slippage=0.05)
+                data = route.get("data") or {}
+                out = (route.get("outputs") or [{}])[0]
+                usdc_out = int(out.get("amount") or 0) / 1e6
+                impact = float(data.get("priceImpact") or 0)
+                recovery = (usdc_out / float(size)) if size else None
+                drawdown = (1.0 - recovery) if recovery is not None else None
+                rows.append(
+                    {
+                        "size_usd": float(size),
+                        "ok": True,
+                        "error": None,
+                        "pt_in": pt_wei / 1e18,
+                        "usdc_out": usdc_out,
+                        "price_impact": impact,
+                        "price_impact_bp": impact * 10_000,
+                        "recovery_vs_size": recovery,
+                        "drawdown_vs_size": drawdown,
+                        "aggregator": data.get("aggregatorType"),
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001
+                rows.append(
+                    {
+                        "size_usd": float(size),
+                        "ok": False,
+                        "error": str(exc)[:300],
+                        "pt_in": pt_wei / 1e18,
+                        "usdc_out": None,
+                        "price_impact": None,
+                        "price_impact_bp": None,
+                        "recovery_vs_size": None,
+                        "drawdown_vs_size": None,
+                        "aggregator": None,
+                    }
+                )
+            time.sleep(0.35)
+        path = cache_write(
+            "pendle_exit_slippage_ladder",
+            rows,
+            meta={"source": source, "pt_usd": pt_usd},
+        )
+        return PullResult(True, source, utc_now_iso(), rows, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
+
+
+def find_max_size_under_exit_drawdown(
+    *,
+    max_drawdown: float = 0.05,
+    low_usd: int = 25_000,
+    high_usd: int = 2_000_000,
+    pt_usd: float | None = None,
+    sess: requests.Session | None = None,
+) -> PullResult:
+    """Largest PT→USDC size with (1 - USDC_out/size) ≤ max_drawdown (e.g. 5%).
+
+    Uses binary search on convert quotes. Liquidity cliffs surface as convert failures.
+    """
+    sess = sess or _session()
+    source = f"pendle convert binary search exit DD≤{max_drawdown:.0%}"
+    if pt_usd is None or pt_usd <= 0:
+        snap = fetch_market_snapshot(sess)
+        if snap.ok and snap.data:
+            pt_usd = snap.data.get("pt_usd") or snap.data.get("pt_to_underlying")
+        if pt_usd is None or pt_usd <= 0:
+            return PullResult(False, source, utc_now_iso(), error="pt_usd unavailable")
+    best: dict[str, Any] | None = None
+    tried: list[dict[str, Any]] = []
+    lo, hi = int(low_usd), int(high_usd)
+    try:
+        for _ in range(14):
+            mid = int((lo + hi) / 2)
+            mid = max(mid, low_usd)
+            pt_wei = int((mid / float(pt_usd)) * 1e18)
+            try:
+                route = pendle_convert(PT, pt_wei, USDC, sess=sess, slippage=max(0.05, max_drawdown + 0.01))
+                data = route.get("data") or {}
+                usdc_out = int((route.get("outputs") or [{}])[0].get("amount") or 0) / 1e6
+                recovery = usdc_out / mid if mid else 0.0
+                dd = 1.0 - recovery
+                impact = float(data.get("priceImpact") or 0)
+                row = {
+                    "size_usd": mid,
+                    "ok": True,
+                    "usdc_out": usdc_out,
+                    "drawdown": dd,
+                    "price_impact_bp": impact * 10_000,
+                    "error": None,
+                }
+                tried.append(row)
+                if usdc_out > 0 and dd <= max_drawdown:
+                    best = row
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            except Exception as exc:  # noqa: BLE001
+                tried.append({"size_usd": mid, "ok": False, "error": str(exc)[:200]})
+                hi = mid - 1
+            time.sleep(0.3)
+            if hi < lo:
+                break
+        out = {
+            "max_drawdown": max_drawdown,
+            "best": best,
+            "tried": tried,
+            "pt_usd": pt_usd,
+            "note": (
+                "Drawdown = 1 − (USDC out / size), vs marking size at the PT USD used for sizing. "
+                "Binding limit is often AMM liquidity (convert fails) before 5% impact."
+            ),
+        }
+        path = cache_write("pendle_max_exit_under_dd", out, meta={"source": source})
+        return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
     except Exception as exc:  # noqa: BLE001
         return PullResult(False, source, utc_now_iso(), error=str(exc))
 

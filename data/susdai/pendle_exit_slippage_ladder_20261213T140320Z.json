@@ -1,0 +1,58 @@
+{
+  "name": "pendle_exit_slippage_ladder",
+  "fetched_at_utc": "2026-12-13T14:03:20Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v3/sdk/42161/convert PT->USDC ladder",
+    "pt_usd": 0.9779258589381543
+  },
+  "data": [
+    {
+      "size_usd": 50000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 51128.620378533305,
+      "usdc_out": 49937.684597,
+      "price_impact": -0.0012982232769070835,
+      "price_impact_bp": -12.982232769070835,
+      "recovery_vs_size": 0.99875369194,
+      "drawdown_vs_size": 0.0012463080600000342,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 100000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 102257.24075706661,
+      "usdc_out": 99837.494922,
+      "price_impact": -0.0016769463098605048,
+      "price_impact_bp": -16.769463098605048,
+      "recovery_vs_size": 0.99837494922,
+      "drawdown_vs_size": 0.0016250507799999703,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 250000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 255643.1018926665,
+      "usdc_out": 249133.160074,
+      "price_impact": -0.0035191594706425675,
+      "price_impact_bp": -35.191594706425676,
+      "recovery_vs_size": 0.9965326402960001,
+      "drawdown_vs_size": 0.003467359703999917,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 500000.0,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 511286.203785333,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "recovery_vs_size": null,
+      "drawdown_vs_size": null,
+      "aggregator": null
+    }
+  ]
+}

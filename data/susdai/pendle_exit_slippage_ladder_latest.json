@@ -1,0 +1,118 @@
+{
+  "name": "pendle_exit_slippage_ladder",
+  "fetched_at_utc": "2026-12-13T15:17:09Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v3/sdk/42161/convert PT->USDC ladder",
+    "pt_usd": 0.9778800045893606
+  },
+  "data": [
+    {
+      "size_usd": 25000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 25565.50894043304,
+      "usdc_out": 24974.003678,
+      "price_impact": -0.0011538741911922988,
+      "price_impact_bp": -11.538741911922989,
+      "recovery_vs_size": 0.99896014712,
+      "drawdown_vs_size": 0.0010398528799999696,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 50000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 51131.01788086608,
+      "usdc_out": 49940.627461,
+      "price_impact": -0.0013014552443679714,
+      "price_impact_bp": -13.014552443679714,
+      "recovery_vs_size": 0.99881254922,
+      "drawdown_vs_size": 0.0011874507800000433,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 100000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 102262.03576173216,
+      "usdc_out": 99843.016074,
+      "price_impact": -0.0016838000785469195,
+      "price_impact_bp": -16.838000785469195,
+      "recovery_vs_size": 0.99843016074,
+      "drawdown_vs_size": 0.0015698392599999833,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 250000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 255655.08940433039,
+      "usdc_out": 249145.32963,
+      "price_impact": -0.003532431271695881,
+      "price_impact_bp": -35.32431271695881,
+      "recovery_vs_size": 0.99658131852,
+      "drawdown_vs_size": 0.0034186814800000187,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 350000.0,
+      "ok": true,
+      "error": null,
+      "pt_in": 357917.12516606256,
+      "usdc_out": 348172.394476,
+      "price_impact": -0.00533527406030135,
+      "price_impact_bp": -53.3527406030135,
+      "recovery_vs_size": 0.9947782699314285,
+      "drawdown_vs_size": 0.005221730068571517,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 450000.0,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 460179.1609277947,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "recovery_vs_size": null,
+      "drawdown_vs_size": null,
+      "aggregator": null
+    },
+    {
+      "size_usd": 500000.0,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 511310.17880866077,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "recovery_vs_size": null,
+      "drawdown_vs_size": null,
+      "aggregator": null
+    },
+    {
+      "size_usd": 750000.0,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 766965.2682129912,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "recovery_vs_size": null,
+      "drawdown_vs_size": null,
+      "aggregator": null
+    },
+    {
+      "size_usd": 1000000.0,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 1022620.3576173215,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "recovery_vs_size": null,
+      "drawdown_vs_size": null,
+      "aggregator": null
+    }
+  ]
+}

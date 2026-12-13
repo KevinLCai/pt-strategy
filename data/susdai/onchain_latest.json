@@ -1,17 +1,17 @@
 {
   "name": "onchain",
-  "fetched_at_utc": "2026-12-13T00:34:48Z",
+  "fetched_at_utc": "2026-12-13T15:16:56Z",
   "meta": {
     "source": "arbitrum eth_call"
   },
   "data": {
-    "susdai_total_supply": 117016756.62893313,
+    "susdai_total_supply": 117135853.70200394,
     "susdai_decimals": 18,
-    "total_assets_usdai": 409198499.4665007,
-    "nav_per_share": 1.1321183409418367,
-    "sy_susdai_balance": 24255717.558890678,
-    "pendle_share_of_supply": 0.20728413825215608,
-    "idle_usdai_in_vault": 111521341.49000098,
+    "total_assets_usdai": 409250522.72259504,
+    "nav_per_share": 1.1322479240731158,
+    "sy_susdai_balance": 24255684.226678398,
+    "pendle_share_of_supply": 0.2070730989709211,
+    "idle_usdai_in_vault": 111526527.05959097,
     "pt_total_supply": 25215563.408480544,
     "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
     "erc7540": {
@@ -19,8 +19,8 @@
       "notes": [
         "pendingRedeemRequest(0,0x0)=0.0",
         "claimableRedeemRequest(0,0x0)=0.0",
-        "pendingDepositRequest: not readable (502 Server Error: Bad Gateway for url: https://1rpc.io/arb)",
-        "claimableDepositRequest: not readable (502 Server Error: Bad Gateway for url: https://1rpc.io/arb)"
+        "pendingDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)",
+        "claimableDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)"
       ],
       "views": {
         "pendingRedeemRequest": 0.0,

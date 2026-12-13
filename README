@@ -8,6 +8,8 @@ Pendle PT risk premium strategy.
 | `analysis/02_underwriting.ipynb` | Two-tier qualify / reject underwriting |
 | `notebooks/03_susdai_trade.ipynb` | Unlevered PT-sUSDai (25 Feb 2027) memo — returns, stress, capacity |
 | `analysis/04_susdai_credit.ipynb` | sUSDai / USD.AI credit assessment (outline) |
+| `analysis/05_risk_management.ipynb` | Risk management — credit, secondary liquidity, smart contract |
+| `analysis/06_backtest.ipynb` | Backtest — incentive premium (w/ tests) + prior PT-sUSDai / entry timing |
 
 Helpers for the memo: `analysis/susdai.py`. Cached pulls + CSVs: `data/susdai/`.
 
@@ -51,6 +53,6 @@ python -m ipykernel install --user --name=pt-strategy --display-name="Python (pt
 
    Then re-run the import cell. A quick check: run `import sys; print(sys.executable)` — it should end with `pt-strategy/.venv/bin/python`.
 
-Use of AI tools:
+DISCLAIMER - Use of AI tools:
 - I used Cursor CLI to speed up the writing on Jupyter Notebooks, data visualisations and manipulation. I define the structure of the notebooks in my prompts, and allow the LLM to fill in the python implementation for pulling onchain data and computing calculations - Checking each output line by line and manually querying smart contracts before trusting the python code and data to ensure accuracy.
-- Additionally, Grok Bot was used to refine the investment thesis, and research facts regarding issuers. I have included citations and links to the memo that support the underlying evidence rather than blindly trusting the AI.
+- Additionally, Grok Bot was used to review my hand written pitch document, leaving comments, refining the investment thesis and research facts regarding issuers. I have included citations and links to the memo that support the underlying evidence rather than blindly trusting the AI.

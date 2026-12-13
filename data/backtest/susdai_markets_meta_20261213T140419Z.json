@@ -1,0 +1,46 @@
+{
+  "name": "susdai_markets_meta",
+  "fetched_at_utc": "2026-12-13T14:04:19Z",
+  "meta": {
+    "chain_id": 42161,
+    "n": 6
+  },
+  "data": [
+    {
+      "address": "0x43023675c804a759cbf900da83dbcc97ee2afbe7",
+      "expiry": "2025-11-20",
+      "name": "sUSDai",
+      "status": "expired"
+    },
+    {
+      "address": "0x2092fa5d02276b3136a50f3c2c3a6ed45413183e",
+      "expiry": "2026-02-19",
+      "name": "sUSDai",
+      "status": "expired"
+    },
+    {
+      "address": "0x299674f6da858f903d77486fba50bc9f2e0db24d",
+      "expiry": "2026-06-18",
+      "name": "sUSDai",
+      "status": "expired"
+    },
+    {
+      "address": "0xcbf629c8d396b1261f81f55175afa010e94787d8",
+      "expiry": "2026-10-15",
+      "name": "sUSDai",
+      "status": "expired"
+    },
+    {
+      "address": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
+      "expiry": "2027-02-25",
+      "name": "sUSDai",
+      "status": "active"
+    },
+    {
+      "address": "0x37fcd69d332a92a967194016b57ef4ff42bb4607",
+      "expiry": "2027-06-24",
+      "name": "sUSDai",
+      "status": "active"
+    }
+  ]
+}
