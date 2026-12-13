@@ -1,0 +1,42 @@
+{
+  "name": "pendle_early_exit_quotes",
+  "fetched_at_utc": "2026-12-13T00:27:23Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v3/sdk/42161/convert PT->USDC"
+  },
+  "data": [
+    {
+      "size_usd": 100000,
+      "ok": true,
+      "error": null,
+      "pt_in": 102269.09399432462,
+      "usdc_out": 99858.816503,
+      "price_impact": -0.0015537543200141227,
+      "price_impact_bp": -15.537543200141227,
+      "fee_usd": 68.81805317954108,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 250000,
+      "ok": true,
+      "error": null,
+      "pt_in": 255672.73498581155,
+      "usdc_out": 249355.626473,
+      "price_impact": -0.0027192477945373393,
+      "price_impact_bp": -27.192477945373394,
+      "fee_usd": 171.8527609167567,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 500000,
+      "ok": false,
+      "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Request\"}",
+      "pt_in": 511345.4699716231,
+      "usdc_out": null,
+      "price_impact": null,
+      "price_impact_bp": null,
+      "fee_usd": null,
+      "aggregator": null
+    }
+  ]
+}

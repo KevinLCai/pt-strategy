@@ -1,0 +1,4 @@
+size_usd,entry_ok,entry_bp,pt_effective,fixed_apy_after_entry,effective_apy_sdk,exit_ok,exit_bp,net_apy_after_entry_and_early_exit,pnl_usd_to_maturity_hold,vs_underlying_apy,vs_tbill_apy,entry_error,exit_error
+100000,True,-5.917073010831626,0.9785305050591273,0.1130205014982455,0.1118357271618482,True,-15.537543200141227,0.1045142570988482,2194.0163674530445,0.039715230678182875,,,
+250000,True,-6.577684359845095,0.9785951904428309,0.11265757234564178,0.11171843542632742,True,-27.192477945373394,0.09780960307231612,5468.153586519808,0.039352301525579156,,,
+500000,True,-8.561150397902072,0.9787894577905538,0.11156845521383318,0.1109734308171062,False,,,10834.899742344194,0.03826318439377056,,,"convert 400: {""message"":""Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later."",""error"":""Bad Request""}"

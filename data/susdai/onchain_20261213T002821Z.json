@@ -1,0 +1,25 @@
+{
+  "name": "onchain",
+  "fetched_at_utc": "2026-12-13T00:28:21Z",
+  "meta": {
+    "source": "arbitrum eth_call"
+  },
+  "data": {
+    "susdai_total_supply": 117016756.62893313,
+    "susdai_decimals": 18,
+    "total_assets_usdai": 409198152.7180013,
+    "nav_per_share": 1.1321173816022096,
+    "sy_susdai_balance": 24255717.558890678,
+    "pendle_share_of_supply": 0.20728413825215608,
+    "idle_usdai_in_vault": 111521341.49000098,
+    "pt_total_supply": 25215563.408480544,
+    "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+    "erc7540": {
+      "readable": false,
+      "notes": [
+        "pendingDepositRequest: not readable (HTTPSConnectionPool(host='1rpc.io', port=443): Read timed out. (read timeout=30))"
+      ],
+      "operational_queue": "Pendle marketInfo / USD.AI docs: sUSDai unstake uses 30-day windows. On-chain ERC-7540 queue state was probed; see notes."
+    }
+  }
+}

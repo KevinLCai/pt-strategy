@@ -1,0 +1,32 @@
+{
+  "name": "onchain",
+  "fetched_at_utc": "2026-12-13T00:34:48Z",
+  "meta": {
+    "source": "arbitrum eth_call"
+  },
+  "data": {
+    "susdai_total_supply": 117016756.62893313,
+    "susdai_decimals": 18,
+    "total_assets_usdai": 409198499.4665007,
+    "nav_per_share": 1.1321183409418367,
+    "sy_susdai_balance": 24255717.558890678,
+    "pendle_share_of_supply": 0.20728413825215608,
+    "idle_usdai_in_vault": 111521341.49000098,
+    "pt_total_supply": 25215563.408480544,
+    "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+    "erc7540": {
+      "readable": true,
+      "notes": [
+        "pendingRedeemRequest(0,0x0)=0.0",
+        "claimableRedeemRequest(0,0x0)=0.0",
+        "pendingDepositRequest: not readable (502 Server Error: Bad Gateway for url: https://1rpc.io/arb)",
+        "claimableDepositRequest: not readable (502 Server Error: Bad Gateway for url: https://1rpc.io/arb)"
+      ],
+      "views": {
+        "pendingRedeemRequest": 0.0,
+        "claimableRedeemRequest": 0.0
+      },
+      "operational_queue": "USD.AI / sUSDai unstake uses rolling 30-day windows. On-chain ERC-7540 redeem/deposit request views were probed with requestId=0 and zero controller (aggregate backlog may need issuer indexer)."
+    }
+  }
+}

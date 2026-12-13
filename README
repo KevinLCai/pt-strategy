@@ -1,5 +1,16 @@
 Pendle PT risk premium strategy.
 
+## Notebooks
+
+| Notebook | Purpose |
+| --- | --- |
+| `analysis/01_live_pt_universe.ipynb` | Live Pendle YB-stablecoin screen |
+| `analysis/02_underwriting.ipynb` | Two-tier qualify / reject underwriting |
+| `notebooks/03_susdai_trade.ipynb` | Unlevered PT-sUSDai (25 Feb 2027) memo — returns, stress, capacity |
+| `analysis/04_susdai_credit.ipynb` | sUSDai / USD.AI credit assessment (outline) |
+
+Helpers for the memo: `analysis/susdai.py`. Cached pulls + CSVs: `data/susdai/`.
+
 ## Setup
 
 From the repo root:
@@ -41,5 +52,5 @@ python -m ipykernel install --user --name=pt-strategy --display-name="Python (pt
    Then re-run the import cell. A quick check: run `import sys; print(sys.executable)` — it should end with `pt-strategy/.venv/bin/python`.
 
 Use of AI tools:
-- I used Cursor CLI to speed up the writing on Jupyter Notebooks, data visualisations and manipulation. Checking each output line by line before trusting the python code and data to ensure accuracy.
-- Additionally, Grok Bot was used to refine the investment thesis, and research facts regarding issuers. I have included citations and links that support the underlying evidence rather than blindly trusting the LLM as gospel. 
+- I used Cursor CLI to speed up the writing on Jupyter Notebooks, data visualisations and manipulation. I define the structure of the notebooks in my prompts, and allow the LLM to fill in the python implementation for pulling onchain data and computing calculations - Checking each output line by line and manually querying smart contracts before trusting the python code and data to ensure accuracy.
+- Additionally, Grok Bot was used to refine the investment thesis, and research facts regarding issuers. I have included citations and links to the memo that support the underlying evidence rather than blindly trusting the AI.
