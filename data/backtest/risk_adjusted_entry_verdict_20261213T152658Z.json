@@ -1,0 +1,32 @@
+{
+  "name": "risk_adjusted_entry_verdict",
+  "fetched_at_utc": "2026-12-13T15:26:58Z",
+  "meta": {},
+  "data": {
+    "best_dte_bucket": "far (>120d)",
+    "best_bucket_stats": {
+      "dte_bucket": "far (>120d)",
+      "n_days": 321,
+      "mean_gap": 0.020848229125439523,
+      "std_gap": 0.014570472541138382,
+      "risk_adjusted_IR": 1.4308547005992067,
+      "mean_implied": 0.0903968134623057,
+      "median_implied": 0.09192669804466136
+    },
+    "highlight_best_day": {
+      "timestamp": "2026-08-19 00:00:00+00:00",
+      "days_to_expiry": 190.0,
+      "implied_apy": 0.09313740672560145,
+      "gap": 0.013919873677564532,
+      "risk_adjusted": 177.70863997464315
+    },
+    "highlight_latest": {
+      "timestamp": "2026-12-13 00:00:00+00:00",
+      "days_to_expiry": 74.0,
+      "implied_apy": 0.11561963251899665,
+      "gap": 0.04430438960904848,
+      "risk_adjusted": 3.780516774580816
+    },
+    "definition": "Daily score = gap / 14d rolling std of \u0394(implied). Bucket IR = mean(gap)/std(gap) pooled across sUSDai maturities. Best entry = highest score / IR \u2014 rich premium vs noisy rate moves."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "incentive_premium_uplift",
+  "fetched_at_utc": "2026-12-13T17:27:08Z",
+  "meta": {
+    "n_points": 14,
+    "n_no_points": 13
+  },
+  "data": [
+    {
+      "metric": "Implied APY (locked PT APR)",
+      "points_mean": 0.12397579526294021,
+      "no_points_mean": 0.051023228846117326,
+      "mean_uplift": 0.07295256641682288,
+      "points_median": 0.11531856422085651,
+      "no_points_median": 0.04477511267661316,
+      "median_uplift": 0.07054345154424335,
+      "n_points": 14,
+      "n_no_points": 13
+    },
+    {
+      "metric": "Gap (implied \u2212 underlying)",
+      "points_mean": 0.04080879214708769,
+      "no_points_mean": 0.004237934574182416,
+      "mean_uplift": 0.03657085757290528,
+      "points_median": 0.04184722512904461,
+      "no_points_median": 0.0002737118342250114,
+      "median_uplift": 0.0415735132948196,
+      "n_points": 14,
+      "n_no_points": 13
+    }
+  ]
+}

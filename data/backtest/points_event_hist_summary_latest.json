@@ -1,0 +1,277 @@
+{
+  "name": "points_event_hist_summary",
+  "fetched_at_utc": "2026-12-13T16:34:30Z",
+  "meta": {},
+  "data": [
+    {
+      "name": "USD3",
+      "expiry": "2026-12-17",
+      "has_points": false,
+      "chain": 1,
+      "address": "0x4a5067c3ff1abb7449244025b0e37feaf77d8e3e",
+      "n_days": 209,
+      "mean_implied": 0.13093131303495592,
+      "median_implied": 0.13989905244243506,
+      "mean_gap": 0.06985147197301664,
+      "median_gap": 0.07131680226541492,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "USD3",
+      "expiry": "2027-07-15",
+      "has_points": true,
+      "chain": 1,
+      "address": "0x386c162c69e984876c877cf6b75fc2ec507b247e",
+      "n_days": 17,
+      "mean_implied": 0.12433417012553218,
+      "median_implied": 0.1281442927825831,
+      "mean_gap": 0.07299665437360921,
+      "median_gap": 0.061449789005719735,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "USD3",
+      "expiry": "2026-06-25",
+      "has_points": false,
+      "chain": 1,
+      "address": "0x11aa6742bc3afd713e7fd3f0d3b1f7507cf2ad12",
+      "n_days": 114,
+      "mean_implied": 0.06571491712810347,
+      "median_implied": 0.06137487886901727,
+      "mean_gap": 0.0552504308203388,
+      "median_gap": 0.05770153859218341,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "USD3",
+      "expiry": "2026-03-19",
+      "has_points": true,
+      "chain": 1,
+      "address": "0x696a9d9d4b0ba471ac309da8e168a2962af6ab22",
+      "n_days": 57,
+      "mean_implied": 0.08126755901497862,
+      "median_implied": 0.08021321520539071,
+      "mean_gap": 0.08126755892035638,
+      "median_gap": 0.0802132150715833,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "stcUSD",
+      "expiry": "2027-03-18",
+      "has_points": false,
+      "chain": 1,
+      "address": "0x0a215d6032a73c3fe9022365f10ff76a977b9dd0",
+      "n_days": 18,
+      "mean_implied": 0.1310129394973224,
+      "median_implied": 0.12603691454084132,
+      "mean_gap": 0.08395143847665228,
+      "median_gap": 0.07302298433055165,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "stcUSD",
+      "expiry": "2026-07-23",
+      "has_points": true,
+      "chain": 1,
+      "address": "0xac24a6f0068d9701eaea76ab0b418021017f8d59",
+      "n_days": 188,
+      "mean_implied": 0.06206449440753909,
+      "median_implied": 0.06195909271073885,
+      "mean_gap": 0.010595111433683921,
+      "median_gap": 0.008358674883667927,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "cUSDO",
+      "expiry": "2025-06-19",
+      "has_points": true,
+      "chain": 1,
+      "address": "0xa77c0de4d26b7c97d1d42abd6733201206122e25",
+      "n_days": 84,
+      "mean_implied": 0.11702060072424018,
+      "median_implied": 0.12039208616012276,
+      "mean_gap": 0.07685049600685276,
+      "median_gap": 0.0800592672274989,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "cUSDO",
+      "expiry": "2025-11-20",
+      "has_points": false,
+      "chain": 1,
+      "address": "0x3f53eb4c57c7e7118be8566bcd503ea502639581",
+      "n_days": 177,
+      "mean_implied": 0.10962902612325573,
+      "median_implied": 0.10431400459174478,
+      "mean_gap": 0.07174683758447566,
+      "median_gap": 0.0661812870656493,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "USDe",
+      "expiry": "2024-04-04",
+      "has_points": false,
+      "chain": 1,
+      "address": "0xb4460e76d99ecad95030204d3c25fb33c4833997",
+      "n_days": 0,
+      "mean_implied": NaN,
+      "median_implied": NaN,
+      "mean_gap": NaN,
+      "median_gap": NaN,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    },
+    {
+      "name": "USDe",
+      "expiry": "2024-07-25",
+      "has_points": true,
+      "chain": 1,
+      "address": "0x19588f29f9402bb508007feadd415c875ee3f19f",
+      "n_days": 99,
+      "mean_implied": 0.3026874629894239,
+      "median_implied": 0.31395069085715255,
+      "mean_gap": 0.3026874629894239,
+      "median_gap": 0.31395069085715255,
+      "payload_keys": [
+        "total",
+        "timestamp_start",
+        "timestamp_end",
+        "results"
+      ],
+      "cols": [
+        "timestamp",
+        "maxApy",
+        "baseApy",
+        "underlyingApy",
+        "impliedApy",
+        "tvl",
+        "gap"
+      ]
+    }
+  ]
+}

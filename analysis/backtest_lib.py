@@ -341,6 +341,407 @@ def incentive_premium_tests(cross: pd.DataFrame, metric: str = "gap") -> dict[st
     return out
 
 
+def points_maturity_transitions(
+    markets: list[dict] | None = None,
+    *,
+    sess: requests.Session | None = None,
+) -> pd.DataFrame:
+    """Chronological points ON↔OFF flips for the same name+protocol+chain.
+
+    Uses the *current* ``points[]`` flag on each market object (Pendle does not
+    publish historical season start/end). Expired-market flags can be stale —
+    treat transitions as candidate list, then confirm with histories.
+    """
+    sess = sess or _session()
+    if markets is None:
+        markets = fetch_markets_all(is_active=True, sess=sess) + fetch_markets_all(
+            is_active=False, sess=sess
+        )
+    rows = [market_row(m) for m in markets]
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    df["expiry_dt"] = pd.to_datetime(df["expiry"], utc=True, errors="coerce")
+    flips: list[dict[str, Any]] = []
+    for (name, proto, chain), g in df.groupby(["name", "protocol", "chain_id"], dropna=False):
+        g = g.sort_values("expiry_dt")
+        if len(g) < 2:
+            continue
+        pts = g["has_points"].tolist()
+        if len(set(pts)) < 2:
+            continue
+        for i in range(1, len(g)):
+            if pts[i] == pts[i - 1]:
+                continue
+            flips.append(
+                {
+                    "name": name,
+                    "protocol": proto,
+                    "chain_id": int(chain) if pd.notna(chain) else None,
+                    "from_expiry": str(g.iloc[i - 1]["expiry"]),
+                    "to_expiry": str(g.iloc[i]["expiry"]),
+                    "from_points": bool(pts[i - 1]),
+                    "to_points": bool(pts[i]),
+                    "transition": "OFF→ON" if pts[i] and not pts[i - 1] else "ON→OFF",
+                    "from_address": g.iloc[i - 1]["address"],
+                    "to_address": g.iloc[i]["address"],
+                    "from_liquidity_usd": g.iloc[i - 1].get("liquidity_usd"),
+                    "to_liquidity_usd": g.iloc[i].get("liquidity_usd"),
+                }
+            )
+    out = pd.DataFrame(flips)
+    if not out.empty:
+        cache_write_csv("points_maturity_transitions", out)
+    return out
+
+
+def dte_matched_points_flip(
+    name: str,
+    chain_id: int,
+    *,
+    markets: list[dict] | None = None,
+    min_days_per_bucket: int = 8,
+    max_implied: float = 0.45,
+    sess: requests.Session | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, pd.DataFrame]]:
+    """DTE-bucketed implied/gap for successive maturities of one name on one chain.
+
+    Returns (per_maturity_bucket stats, uplift by bucket, cleaned histories keyed by expiry).
+    """
+    sess = sess or _session()
+    if markets is None:
+        markets = fetch_markets_all(is_active=True, sess=sess) + fetch_markets_all(
+            is_active=False, sess=sess
+        )
+    rows = []
+    for m in markets:
+        r = market_row(m)
+        if r["name"] != name or int(r["chain_id"] or -1) != int(chain_id):
+            continue
+        rows.append(r)
+    meta = pd.DataFrame(rows)
+    if meta.empty:
+        return pd.DataFrame(), pd.DataFrame(), {}
+    meta["expiry_dt"] = pd.to_datetime(meta["expiry"], utc=True, errors="coerce")
+    meta = meta.sort_values("expiry_dt")
+
+    buckets = [(14, 60, "14-60"), (60, 120, "60-120"), (120, 200, "120-200"), (200, 400, "200-400")]
+    stats: list[dict[str, Any]] = []
+    histories: dict[str, pd.DataFrame] = {}
+    for _, r in meta.iterrows():
+        expiry_key = str(r["expiry"])[:10]
+        try:
+            hist = fetch_market_history(int(chain_id), str(r["address"]), sess=sess)
+        except Exception as exc:  # noqa: BLE001
+            stats.append(
+                {
+                    "name": name,
+                    "expiry": expiry_key,
+                    "has_points": bool(r["has_points"]),
+                    "ok": False,
+                    "error": str(exc),
+                }
+            )
+            time.sleep(0.15)
+            continue
+        time.sleep(0.15)
+        if hist.empty or "impliedApy" not in hist.columns:
+            continue
+        h = hist.copy()
+        h["impliedApy"] = pd.to_numeric(h["impliedApy"], errors="coerce")
+        h["underlyingApy"] = pd.to_numeric(h.get("underlyingApy"), errors="coerce")
+        h["gap"] = h["impliedApy"] - h["underlyingApy"]
+        exp = datetime.fromisoformat(expiry_key).replace(tzinfo=timezone.utc)
+        h["dte"] = (exp - h["timestamp"]).dt.total_seconds() / 86400.0
+        h = h[(h["impliedApy"].between(-0.02, max_implied)) & (h["dte"] >= 14)].copy()
+        h["expiry"] = expiry_key
+        h["has_points"] = bool(r["has_points"])
+        h["name"] = name
+        if not h.empty:
+            histories[expiry_key] = h
+        for lo, hi, lab in buckets:
+            sub = h[(h["dte"] >= lo) & (h["dte"] < hi)]
+            if len(sub) < min_days_per_bucket:
+                continue
+            stats.append(
+                {
+                    "name": name,
+                    "chain_id": int(chain_id),
+                    "expiry": expiry_key,
+                    "has_points": bool(r["has_points"]),
+                    "address": r["address"],
+                    "bucket": lab,
+                    "n_days": int(len(sub)),
+                    "mean_implied": float(sub["impliedApy"].mean()),
+                    "median_implied": float(sub["impliedApy"].median()),
+                    "mean_gap": float(sub["gap"].mean()),
+                    "median_gap": float(sub["gap"].median()),
+                    "ok": True,
+                }
+            )
+
+    detail = pd.DataFrame(stats)
+    if detail.empty or "bucket" not in detail.columns:
+        return detail, pd.DataFrame(), histories
+
+    ok = detail.loc[detail.get("ok", True) == True].copy()  # noqa: E712
+    if ok.empty:
+        return detail, pd.DataFrame(), histories
+    cohort = (
+        ok.groupby(["bucket", "has_points"], dropna=False)
+        .agg(
+            n_markets=("expiry", "nunique"),
+            total_days=("n_days", "sum"),
+            mean_implied=("mean_implied", "mean"),
+            mean_gap=("mean_gap", "mean"),
+        )
+        .reset_index()
+    )
+    # uplift within bucket
+    uplift_rows = []
+    for bucket, g in cohort.groupby("bucket"):
+        pts = g.loc[g["has_points"] == True]  # noqa: E712
+        nop = g.loc[g["has_points"] == False]  # noqa: E712
+        if pts.empty or nop.empty:
+            continue
+        uplift_rows.append(
+            {
+                "bucket": bucket,
+                "implied_uplift": float(pts["mean_implied"].iloc[0] - nop["mean_implied"].iloc[0]),
+                "gap_uplift": float(pts["mean_gap"].iloc[0] - nop["mean_gap"].iloc[0]),
+                "n_markets_points": int(pts["n_markets"].iloc[0]),
+                "n_markets_no_points": int(nop["n_markets"].iloc[0]),
+            }
+        )
+    uplift = pd.DataFrame(uplift_rows)
+    cache_write_csv(f"points_flip_dte_{name}_{chain_id}", detail)
+    if not uplift.empty:
+        cache_write_csv(f"points_flip_uplift_{name}_{chain_id}", uplift)
+    return detail, uplift, histories
+
+
+def _plottable_histories(histories: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """Drop empty frames (post-filter) so iloc and plots are safe."""
+    out: dict[str, pd.DataFrame] = {}
+    for key, h in (histories or {}).items():
+        if h is None or not isinstance(h, pd.DataFrame) or h.empty:
+            continue
+        if "timestamp" not in h.columns or "impliedApy" not in h.columns:
+            continue
+        out[key] = h
+    return out
+
+
+def _history_points_flag(h: pd.DataFrame) -> bool | None:
+    if h is None or h.empty or "has_points" not in h.columns:
+        return None
+    try:
+        return bool(h["has_points"].iloc[0])
+    except (IndexError, TypeError, ValueError):
+        return None
+
+
+def _focus_histories_around_flip(
+    histories: dict[str, pd.DataFrame],
+    *,
+    max_markets: int = 4,
+) -> dict[str, pd.DataFrame]:
+    """Keep maturities bracketing the latest points ON↔OFF flip (avoids spaghetti)."""
+    histories = _plottable_histories(histories)
+    if not histories:
+        return {}
+    items = sorted(histories.items(), key=lambda x: x[0])
+    if len(items) <= max_markets:
+        return dict(items)
+    flip_j: int | None = None
+    for j in range(1, len(items)):
+        p0 = _history_points_flag(items[j - 1][1])
+        p1 = _history_points_flag(items[j][1])
+        if p0 is not None and p1 is not None and p0 != p1:
+            flip_j = j
+    if flip_j is None:
+        return dict(items[-max_markets:])
+    keep = {flip_j - 1, flip_j}
+    for k in (flip_j - 2, flip_j + 1, flip_j - 3, flip_j + 2):
+        if 0 <= k < len(items) and len(keep) < max_markets:
+            keep.add(k)
+    return dict(items[i] for i in sorted(keep))
+
+
+def plot_points_flip_effect(
+    detail: pd.DataFrame,
+    uplift: pd.DataFrame,
+    histories: dict[str, pd.DataFrame],
+    *,
+    name: str,
+    chain_id: int,
+    transitions: pd.DataFrame | None = None,
+    max_maturities: int = 4,
+    dte_bin_days: float = 10.0,  # unused; kept for notebook API stability
+) -> None:
+    """Part B inline charts: focused maturities over calendar + DTE, then bucket bars."""
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
+    title_base = f"{name} (chain {chain_id})"
+    color_on = "#c45c26"
+    color_off = "#2f5d8c"
+    n_shown = 0
+    histories = _plottable_histories(histories)
+    focus = _focus_histories_around_flip(histories, max_markets=max_maturities)
+
+    def _style_axis_dates(ax):
+        ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=8))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
+        for lbl in ax.get_xticklabels():
+            lbl.set_rotation(25)
+            lbl.set_ha("right")
+
+    if focus:
+        fig, axes = plt.subplots(2, 1, figsize=(11, 7), sharex=True)
+        for ax, metric, ylab in (
+            (axes[0], "impliedApy", "Implied APR (%)"),
+            (axes[1], "gap", "Gap (pp)"),
+        ):
+            for expiry, h in sorted(focus.items()):
+                if h.empty or metric not in h.columns:
+                    continue
+                pts = bool(h["has_points"].iloc[0])
+                tag = "pts" if pts else "no pts"
+                ax.plot(
+                    h["timestamp"],
+                    100 * h[metric],
+                    color=color_on if pts else color_off,
+                    linewidth=2.0 if pts else 1.6,
+                    marker="." if len(h) < 50 else None,
+                    markersize=3,
+                    label=f"{expiry} ({tag})",
+                )
+            ax.set_ylabel(ylab)
+            ax.grid(True, alpha=0.3)
+            ax.axhline(0, color="0.55", linewidth=0.7)
+            ax.legend(loc="upper left", fontsize=8, frameon=True, framealpha=0.9)
+            _style_axis_dates(ax)
+        axes[1].set_xlabel("Date (UTC)")
+        n_all, n_f = len(histories), len(focus)
+        note = f"{n_f} maturities around latest listing flip"
+        if n_f < n_all:
+            note += f" (of {n_all})"
+        fig.suptitle(f"{title_base} — APR over time ({note})", fontsize=11)
+        fig.tight_layout()
+        plt.show()
+        n_shown += 1
+
+        fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
+        for ax, metric, ylab in (
+            (axes[0], "impliedApy", "Implied APR"),
+            (axes[1], "gap", "Gap"),
+        ):
+            for expiry, h in sorted(focus.items()):
+                if h.empty or metric not in h.columns:
+                    continue
+                pts = bool(h["has_points"].iloc[0])
+                ax.plot(
+                    h["dte"],
+                    100 * h[metric],
+                    color=color_on if pts else color_off,
+                    linewidth=2.0 if pts else 1.6,
+                    label=f"{expiry} {'pts' if pts else 'off'}",
+                )
+            ax.invert_xaxis()
+            ax.set_xlabel("Days to expiry")
+            ax.set_ylabel(f"{ylab} (%)")
+            ax.grid(True, alpha=0.3)
+            ax.legend(loc="best", fontsize=7, frameon=True)
+        fig.suptitle(f"{title_base} — same maturities vs days to expiry", fontsize=10)
+        fig.tight_layout()
+        plt.show()
+        n_shown += 1
+    elif histories:
+        print(f"{name}: no focused slice; widen max_maturities or check histories.")
+    else:
+        print(f"{name}: no plottable history.")
+
+    # --- Bucket means: points vs no-points ---
+    ok = detail.copy()
+    if "ok" in ok.columns:
+        ok = ok.loc[ok["ok"] == True]  # noqa: E712
+    if not ok.empty and "bucket" in ok.columns:
+        bucket_order = ["14-60", "60-120", "120-200", "200-400"]
+        ok["bucket"] = pd.Categorical(ok["bucket"], categories=bucket_order, ordered=True)
+        agg = (
+            ok.groupby(["bucket", "has_points"], observed=False)
+            .agg(mean_implied=("mean_implied", "mean"), mean_gap=("mean_gap", "mean"), n=("expiry", "nunique"))
+            .reset_index()
+            .dropna(subset=["bucket"])
+        )
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+        for ax, col, ylab in (
+            (axes[0], "mean_implied", "Mean implied APR (%)"),
+            (axes[1], "mean_gap", "Mean gap (pp)"),
+        ):
+            buckets = [b for b in bucket_order if b in set(agg["bucket"].astype(str))]
+            x = range(len(buckets))
+            w = 0.36
+            on_vals = []
+            off_vals = []
+            for b in buckets:
+                sub_on = agg.loc[(agg["bucket"] == b) & (agg["has_points"] == True), col]  # noqa: E712
+                sub_off = agg.loc[(agg["bucket"] == b) & (agg["has_points"] == False), col]  # noqa: E712
+                on_vals.append(100 * float(sub_on.iloc[0]) if len(sub_on) else float("nan"))
+                off_vals.append(100 * float(sub_off.iloc[0]) if len(sub_off) else float("nan"))
+            ax.bar([i - w / 2 for i in x], on_vals, width=w, color=color_on, label="Points on")
+            ax.bar([i + w / 2 for i in x], off_vals, width=w, color=color_off, label="Points off")
+            ax.set_xticks(list(x))
+            ax.set_xticklabels(buckets)
+            ax.set_xlabel("Days-to-expiry bucket")
+            ax.set_ylabel(ylab)
+            ax.grid(True, axis="y", alpha=0.3)
+            ax.legend(frameon=False, fontsize=9)
+        fig.suptitle(f"{title_base} — DTE-matched means", fontsize=12)
+        fig.tight_layout()
+        plt.show()
+        n_shown += 1
+
+    # --- 3) Uplift by bucket ---
+    if uplift is not None and not uplift.empty:
+        fig, ax = plt.subplots(figsize=(8, 4))
+        u = uplift.copy()
+        bucket_order = ["14-60", "60-120", "120-200", "200-400"]
+        u["bucket"] = pd.Categorical(u["bucket"], categories=bucket_order, ordered=True)
+        u = u.sort_values("bucket")
+        x = range(len(u))
+        w = 0.36
+        ax.bar(
+            [i - w / 2 for i in x],
+            100 * u["implied_uplift"],
+            width=w,
+            color=color_on,
+            label="Implied APR uplift",
+        )
+        ax.bar(
+            [i + w / 2 for i in x],
+            100 * u["gap_uplift"],
+            width=w,
+            color=color_off,
+            label="Gap uplift",
+        )
+        ax.axhline(0, color="0.4", linewidth=0.9)
+        ax.set_xticks(list(x))
+        ax.set_xticklabels([str(b) for b in u["bucket"]])
+        ax.set_xlabel("Days-to-expiry bucket")
+        ax.set_ylabel("Uplift (points − no-points), pp")
+        ax.set_title(f"{title_base} — matched-maturity uplift")
+        ax.grid(True, axis="y", alpha=0.3)
+        ax.legend(frameon=False, fontsize=9)
+        fig.tight_layout()
+        plt.show()
+        n_shown += 1
+
+    if n_shown == 0:
+        print(f"{name}: nothing to plot.")
+
+
 def fetch_market_history(chain_id: int, address: str, sess: requests.Session | None = None) -> pd.DataFrame:
     sess = sess or _session()
     resp = sess.get(
@@ -453,6 +854,29 @@ def clean_rate_history(
     return d.reset_index(drop=True)
 
 
+def _format_date_axis(ax, ts: pd.Series | None = None) -> None:
+    """Force readable calendar date ticks on a time-series axis."""
+    import matplotlib.dates as mdates
+
+    locator = mdates.AutoDateLocator(minticks=4, maxticks=8)
+    formatter = mdates.ConciseDateFormatter(locator)
+    # Prefer explicit YYYY-MM-DD style labels (clearer in memo screenshots)
+    ax.xaxis.set_major_locator(locator)
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
+    for label in ax.get_xticklabels():
+        label.set_rotation(30)
+        label.set_ha("right")
+        label.set_fontsize(8)
+    ax.set_xlabel("Date")
+    if ts is not None and len(ts) > 0:
+        tmin = pd.to_datetime(ts.min())
+        tmax = pd.to_datetime(ts.max())
+        # small padding so first/last labels aren't clipped
+        if pd.notna(tmin) and pd.notna(tmax) and tmin != tmax:
+            pad = (tmax - tmin) * 0.02
+            ax.set_xlim(tmin - pad, tmax + pad)
+
+
 def plot_susdai_apr_history(
     histories: dict[str, pd.DataFrame],
     *,
@@ -483,9 +907,10 @@ def plot_susdai_apr_history(
             break
 
     if highlight_df is not None and not highlight_df.empty:
-        fig, ax = plt.subplots(figsize=(10, 4.5))
+        fig, ax = plt.subplots(figsize=(10, 4.8))
+        ts = pd.to_datetime(highlight_df["timestamp"], utc=True).dt.tz_localize(None)
         ax.plot(
-            highlight_df["timestamp"],
+            ts,
             highlight_df["impliedApy"] * 100,
             label="Implied APY (PT fixed rate)",
             color="#1f4e79",
@@ -493,7 +918,7 @@ def plot_susdai_apr_history(
         )
         if "underlyingApy" in highlight_df.columns:
             ax.plot(
-                highlight_df["timestamp"],
+                ts,
                 highlight_df["underlyingApy"] * 100,
                 label="Underlying APY (sUSDai)",
                 color="#6b8f71",
@@ -501,18 +926,21 @@ def plot_susdai_apr_history(
             )
         if "gap" in highlight_df.columns:
             ax.fill_between(
-                highlight_df["timestamp"],
+                ts,
                 highlight_df["underlyingApy"] * 100,
                 highlight_df["impliedApy"] * 100,
                 alpha=0.15,
                 color="#1f4e79",
                 label="Gap",
             )
-        ax.set_title(f"PT-sUSDai {highlight_expiry} — fixed APR vs underlying over time")
+        d0, d1 = ts.min().strftime("%Y-%m-%d"), ts.max().strftime("%Y-%m-%d")
+        ax.set_title(
+            f"PT-sUSDai {highlight_expiry} — fixed APR vs underlying\n{d0} → {d1}"
+        )
         ax.set_ylabel("%")
         ax.legend(loc="best")
         ax.grid(True, alpha=0.3)
-        fig.autofmt_xdate()
+        _format_date_axis(ax, ts)
         fig.tight_layout()
         p = out_dir / f"apr_history_{highlight_expiry}.png"
         fig.savefig(p, dpi=140)
@@ -534,21 +962,23 @@ def plot_susdai_apr_history(
         n = len(valid)
         ncols = 2
         nrows = (n + ncols - 1) // ncols
-        fig, axes = plt.subplots(nrows, ncols, figsize=(12, 3.6 * nrows), sharey=False)
+        fig, axes = plt.subplots(nrows, ncols, figsize=(12, 4.0 * nrows), sharey=False)
         axes_flat = list(axes.flatten()) if n > 1 else [axes]
         for ax in axes_flat[n:]:
             ax.set_visible(False)
         for ax, (expiry, c) in zip(axes_flat, valid):
-            ax.plot(c["timestamp"], c["impliedApy"] * 100, color="#1f4e79", lw=1.6, label="Implied")
+            ts = pd.to_datetime(c["timestamp"], utc=True).dt.tz_localize(None)
+            ax.plot(ts, c["impliedApy"] * 100, color="#1f4e79", lw=1.6, label="Implied")
             if "underlyingApy" in c.columns:
-                ax.plot(c["timestamp"], c["underlyingApy"] * 100, color="#6b8f71", lw=1.2, label="Underlying")
+                ax.plot(ts, c["underlyingApy"] * 100, color="#6b8f71", lw=1.2, label="Underlying")
             status = c["status"].iloc[0] if "status" in c.columns else ""
-            ax.set_title(f"sUSDai PT exp {expiry} ({status})")
+            d0, d1 = ts.min().strftime("%Y-%m-%d"), ts.max().strftime("%Y-%m-%d")
+            ax.set_title(f"sUSDai PT exp {expiry} ({status})\n{d0} → {d1}", fontsize=10)
             ax.set_ylabel("%")
             ax.grid(True, alpha=0.3)
             ax.legend(loc="best", fontsize=8)
+            _format_date_axis(ax, ts)
         fig.suptitle("PT-sUSDai — implied vs underlying APR by maturity", y=1.01, fontsize=13)
-        fig.autofmt_xdate()
         fig.tight_layout()
         p = out_dir / "apr_history_all_susdai.png"
         fig.savefig(p, dpi=140, bbox_inches="tight")
@@ -558,14 +988,18 @@ def plot_susdai_apr_history(
     # --- Overlay implied APY vs days-to-expiry (performance / timing view) ---
     if valid:
         fig, ax = plt.subplots(figsize=(10, 5))
+        date_spans = []
         for expiry, c in valid:
             if "days_to_expiry" not in c.columns:
                 continue
+            ts = pd.to_datetime(c["timestamp"], utc=True).dt.tz_localize(None)
+            d0, d1 = ts.min().strftime("%Y-%m-%d"), ts.max().strftime("%Y-%m-%d")
+            date_spans.append(f"{expiry}: {d0}→{d1}")
             ax.plot(
                 c["days_to_expiry"],
                 c["impliedApy"] * 100,
                 lw=1.4,
-                label=expiry,
+                label=f"{expiry} ({d0}→{d1})",
                 alpha=0.85,
             )
         ax.invert_xaxis()  # time to maturity decreases toward expiry
@@ -573,7 +1007,7 @@ def plot_susdai_apr_history(
         ax.set_ylabel("Implied APY %")
         ax.set_title("PT-sUSDai implied APR vs days-to-expiry (all maturities)")
         ax.grid(True, alpha=0.3)
-        ax.legend(loc="best", fontsize=8, title="Expiry")
+        ax.legend(loc="best", fontsize=7, title="Expiry (sample dates)")
         fig.tight_layout()
         p = out_dir / "apr_vs_dte_all_susdai.png"
         fig.savefig(p, dpi=140)
@@ -655,3 +1089,378 @@ def htm_proxy_from_history(hist: pd.DataFrame, *, entry_dte: float = 90.0, windo
         "mean_gap": float(near["gap"].mean()) if "gap" in near else None,
         "timestamps": near["timestamp"].astype(str).tolist(),
     }
+
+
+def _dte_bucket(dte: float) -> str:
+    if dte > 120:
+        return "far (>120d)"
+    if dte > 90:
+        return "90-120d"
+    if dte > 60:
+        return "60-90d"
+    if dte > 45:
+        return "45-60d"
+    if dte > 30:
+        return "30-45d"
+    return "near (14-30d)"
+
+
+def risk_adjusted_entry(
+    histories: dict[str, pd.DataFrame],
+    *,
+    min_dte: float = 14.0,
+    max_implied: float = 0.50,
+    roll_window: int = 14,
+    highlight_expiry: str = "2027-02-25",
+    out_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Best risk-adjusted PT entry from history.
+
+    Score (per day):
+        excess = gap = impliedApy − underlyingApy
+        vol = rolling std of daily Δ(impliedApy) over `roll_window` days (within each market)
+        risk_adjusted = excess / vol   (high when premium is rich vs rate noise)
+
+    Also pools all maturities by DTE bucket:
+        bucket_IR = mean(gap) / std(gap)   within bucket
+
+    Returns tables + chart paths. Not dollar Sharpe; rate-space proxy only.
+    """
+    import matplotlib.pyplot as plt
+
+    out_dir = out_dir or CACHE_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    pooled_parts: list[pd.DataFrame] = []
+    highlight_scored: pd.DataFrame | None = None
+
+    for key, df in histories.items():
+        if df.empty or "error" in df.columns:
+            continue
+        c = clean_rate_history(df, min_dte=min_dte, max_implied=max_implied)
+        if c.empty or "gap" not in c.columns or "days_to_expiry" not in c.columns:
+            continue
+        c = c.sort_values("timestamp").copy()
+        c["d_implied"] = c["impliedApy"].diff()
+        c["roll_vol"] = c["d_implied"].rolling(roll_window, min_periods=max(5, roll_window // 2)).std()
+        # Floor at this market's median vol so ultra-quiet days do not dominate the ranking
+        med_vol = float(c["roll_vol"].median()) if c["roll_vol"].notna().any() else 0.0005
+        vol_floor = max(med_vol, 0.0005)  # at least ~5bp daily
+        c["roll_vol_f"] = c["roll_vol"].clip(lower=vol_floor)
+        c["risk_adjusted"] = c["gap"] / c["roll_vol_f"]
+        c["dte_bucket"] = c["days_to_expiry"].map(_dte_bucket)
+        c["market_key"] = key
+        pooled_parts.append(c)
+        if str(c["expiry"].iloc[0]) == highlight_expiry:
+            highlight_scored = c
+
+    if not pooled_parts:
+        return {"ok": False, "error": "no clean histories"}
+
+    pooled = pd.concat(pooled_parts, ignore_index=True)
+
+    # --- By DTE bucket (pooled across maturities) ---
+    bucket_rows = []
+    order = ["far (>120d)", "90-120d", "60-90d", "45-60d", "30-45d", "near (14-30d)"]
+    for bucket in order:
+        sub = pooled.loc[pooled["dte_bucket"] == bucket, "gap"].dropna()
+        if len(sub) < 8:
+            continue
+        mean_g = float(sub.mean())
+        std_g = float(sub.std(ddof=1))
+        ir = mean_g / std_g if std_g > 0 else None
+        bucket_rows.append(
+            {
+                "dte_bucket": bucket,
+                "n_days": int(len(sub)),
+                "mean_gap": mean_g,
+                "std_gap": std_g,
+                "risk_adjusted_IR": ir,
+                "mean_implied": float(
+                    pooled.loc[pooled["dte_bucket"] == bucket, "impliedApy"].mean()
+                ),
+                "median_implied": float(
+                    pooled.loc[pooled["dte_bucket"] == bucket, "impliedApy"].median()
+                ),
+            }
+        )
+    by_bucket = pd.DataFrame(bucket_rows)
+    if not by_bucket.empty and by_bucket["risk_adjusted_IR"].notna().any():
+        best_bucket_row = by_bucket.loc[by_bucket["risk_adjusted_IR"].idxmax()]
+        best_bucket = str(best_bucket_row["dte_bucket"])
+    else:
+        best_bucket_row = None
+        best_bucket = None
+
+    # --- Highlight market: best calendar windows ---
+    best_day = None
+    now_score = None
+    if highlight_scored is not None and highlight_scored["risk_adjusted"].notna().any():
+        hs = highlight_scored.dropna(subset=["risk_adjusted"])
+        best_idx = hs["risk_adjusted"].idxmax()
+        best_day = hs.loc[best_idx]
+        now_score = hs.iloc[-1]
+        # top decile windows
+        q90 = float(hs["risk_adjusted"].quantile(0.90))
+        top = hs[hs["risk_adjusted"] >= q90]
+
+    # Chart: risk-adjusted score vs DTE (pooled scatter + bucket means)
+    paths: dict[str, Path] = {}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+
+    ax = axes[0]
+    sample = pooled.dropna(subset=["risk_adjusted", "days_to_expiry"])
+    if len(sample) > 2000:
+        sample = sample.sample(2000, random_state=0)
+    ax.scatter(
+        sample["days_to_expiry"],
+        sample["risk_adjusted"],
+        s=8,
+        alpha=0.25,
+        color="#1f4e79",
+    )
+    if not by_bucket.empty:
+        # plot bucket IR as horizontal reference via twin? skip — annotate best
+        pass
+    ax.invert_xaxis()
+    ax.set_xlabel("Days to expiry")
+    ax.set_ylabel("Risk-adjusted score (gap / roll vol)")
+    ax.set_title("Pooled sUSDai PT — score vs DTE")
+    ax.grid(True, alpha=0.3)
+    if best_bucket:
+        ax.annotate(
+            f"Best bucket: {best_bucket}",
+            xy=(0.02, 0.98),
+            xycoords="axes fraction",
+            va="top",
+            fontsize=9,
+            bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
+        )
+
+    ax2 = axes[1]
+    if not by_bucket.empty:
+        ax2.bar(
+            by_bucket["dte_bucket"],
+            by_bucket["risk_adjusted_IR"] * 100,  # scale for display? keep raw
+            color="#1f4e79",
+            alpha=0.85,
+        )
+        ax2.set_ylabel("IR = mean(gap) / std(gap)")
+        ax2.set_title("Risk-adjusted entry by DTE bucket (pooled)")
+        ax2.tick_params(axis="x", rotation=30)
+        ax2.grid(True, axis="y", alpha=0.3)
+    fig.tight_layout()
+    p1 = out_dir / "risk_adjusted_entry_buckets.png"
+    fig.savefig(p1, dpi=140, bbox_inches="tight")
+    plt.close(fig)
+    paths["buckets"] = p1
+
+    if highlight_scored is not None and highlight_scored["risk_adjusted"].notna().any():
+        fig, ax = plt.subplots(figsize=(10, 4.8))
+        hs = highlight_scored.dropna(subset=["risk_adjusted"]).copy()
+        ts = pd.to_datetime(hs["timestamp"], utc=True).dt.tz_localize(None)
+        ax.plot(ts, hs["risk_adjusted"], color="#1f4e79", lw=1.6, label="Risk-adjusted score")
+        ax.set_ylabel("Gap / roll vol")
+        ax2 = ax.twinx()
+        ax2.plot(
+            ts,
+            hs["impliedApy"] * 100,
+            color="#c47a2c",
+            lw=1.2,
+            alpha=0.85,
+            label="Implied APY %",
+        )
+        ax2.set_ylabel("Implied APY %")
+        if best_day is not None:
+            best_ts = pd.to_datetime(best_day["timestamp"], utc=True).tz_localize(None)
+            ax.axvline(best_ts, color="crimson", ls="--", lw=1, label="Best score day")
+        d0, d1 = ts.min().strftime("%Y-%m-%d"), ts.max().strftime("%Y-%m-%d")
+        ax.set_title(
+            f"PT-sUSDai {highlight_expiry} — risk-adjusted entry score\n{d0} → {d1}"
+        )
+        ax.grid(True, alpha=0.3)
+        lines1, labels1 = ax.get_legend_handles_labels()
+        lines2, labels2 = ax2.get_legend_handles_labels()
+        ax.legend(lines1 + lines2, labels1 + labels2, loc="best", fontsize=8)
+        _format_date_axis(ax, ts)
+        fig.tight_layout()
+        p2 = out_dir / f"risk_adjusted_entry_{highlight_expiry}.png"
+        fig.savefig(p2, dpi=140)
+        plt.close(fig)
+        paths["highlight"] = p2
+
+    # Verdict text pieces
+    recommendation = {
+        "best_dte_bucket": best_bucket,
+        "best_bucket_stats": None if best_bucket_row is None else best_bucket_row.to_dict(),
+        "highlight_best_day": None
+        if best_day is None
+        else {
+            "timestamp": str(best_day["timestamp"]),
+            "days_to_expiry": float(best_day["days_to_expiry"]),
+            "implied_apy": float(best_day["impliedApy"]),
+            "gap": float(best_day["gap"]),
+            "risk_adjusted": float(best_day["risk_adjusted"]),
+        },
+        "highlight_latest": None
+        if now_score is None
+        else {
+            "timestamp": str(now_score["timestamp"]),
+            "days_to_expiry": float(now_score["days_to_expiry"]),
+            "implied_apy": float(now_score["impliedApy"]),
+            "gap": float(now_score["gap"]),
+            "risk_adjusted": float(now_score["risk_adjusted"])
+            if pd.notna(now_score.get("risk_adjusted"))
+            else None,
+        },
+        "definition": (
+            f"Daily score = gap / {roll_window}d rolling std of Δ(implied). "
+            "Bucket IR = mean(gap)/std(gap) pooled across sUSDai maturities. "
+            "Best entry = highest score / IR — rich premium vs noisy rate moves."
+        ),
+    }
+
+    cache_write_csv("risk_adjusted_by_bucket", by_bucket)
+    if highlight_scored is not None:
+        cache_write_csv(
+            f"risk_adjusted_daily_{highlight_expiry}",
+            highlight_scored[
+                [
+                    "timestamp",
+                    "days_to_expiry",
+                    "impliedApy",
+                    "underlyingApy",
+                    "gap",
+                    "roll_vol",
+                    "risk_adjusted",
+                    "dte_bucket",
+                ]
+            ],
+        )
+    cache_write("risk_adjusted_entry_verdict", recommendation)
+
+    per_market = best_entry_drawdown_and_returns(
+        histories,
+        min_dte=min_dte,
+        max_implied=max_implied,
+        roll_window=roll_window,
+    )
+
+    return {
+        "ok": True,
+        "by_bucket": by_bucket,
+        "recommendation": recommendation,
+        "paths": paths,
+        "pooled_n": int(len(pooled)),
+        "per_market": per_market,
+    }
+
+
+def _pt_mark(implied: float, dte: float) -> float:
+    """PT price vs par from implied APY and days-to-expiry."""
+    if implied is None or dte is None or dte <= 0 or implied <= -0.999:
+        return float("nan")
+    return float((1.0 + float(implied)) ** (-float(dte) / 365.0))
+
+
+def best_entry_drawdown_and_returns(
+    histories: dict[str, pd.DataFrame],
+    *,
+    min_dte: float = 14.0,
+    max_implied: float = 0.50,
+    roll_window: int = 14,
+) -> pd.DataFrame:
+    """For each sUSDai market: at best risk-adjusted entry day, report MDD, RoC, APR.
+
+    - Entry = day with highest gap / floored rolling vol (same score as risk_adjusted_entry)
+    - Max drawdown = min(mark_t / mark_entry - 1) for t ≥ entry while DTE ≥ 7
+      (mark from implied APY path)
+    - RoC to maturity (if HTM at entry mark) = 1/P_entry - 1
+    - Locked APR = (1/P_entry)^(365/dte) - 1  (= entry implied APY under this mark model)
+    """
+    rows: list[dict[str, Any]] = []
+    for key, df in histories.items():
+        if df.empty or "error" in df.columns:
+            rows.append({"market_key": key, "ok": False, "error": "no history"})
+            continue
+        c = clean_rate_history(df, min_dte=min_dte, max_implied=max_implied)
+        c = c.sort_values("timestamp").reset_index(drop=True)
+        if c.empty or "gap" not in c.columns:
+            rows.append({"market_key": key, "ok": False, "error": "empty after clean"})
+            continue
+
+        c["d_implied"] = c["impliedApy"].diff()
+        c["roll_vol"] = c["d_implied"].rolling(roll_window, min_periods=max(5, roll_window // 2)).std()
+        med_vol = float(c["roll_vol"].median()) if c["roll_vol"].notna().any() else 0.0005
+        vol_floor = max(med_vol, 0.0005)
+        c["roll_vol_f"] = c["roll_vol"].clip(lower=vol_floor)
+        c["risk_adjusted"] = c["gap"] / c["roll_vol_f"]
+        c["pt_mark"] = [
+            _pt_mark(i, d) for i, d in zip(c["impliedApy"], c["days_to_expiry"])
+        ]
+
+        scored = c.dropna(subset=["risk_adjusted", "pt_mark"])
+        if scored.empty:
+            rows.append(
+                {
+                    "market_key": key,
+                    "expiry": str(c["expiry"].iloc[0]),
+                    "ok": False,
+                    "error": "no scored days",
+                }
+            )
+            continue
+
+        best_i = scored["risk_adjusted"].idxmax()
+        entry = scored.loc[best_i]
+        # path from entry index in full cleaned frame
+        idx = int(best_i)
+        future = c.iloc[idx:].copy()
+        future = future[future["days_to_expiry"] >= 7]
+        entry_mark = float(entry["pt_mark"])
+        if not future.empty and entry_mark > 0:
+            dd_path = future["pt_mark"] / entry_mark - 1.0
+            mdd = float(dd_path.min())
+            mdd_date = str(future.loc[dd_path.idxmin(), "timestamp"]) if dd_path.notna().any() else None
+            # terminal mark near end of path (proxy for approaching maturity)
+            last = future.iloc[-1]
+            terminal_mark = float(last["pt_mark"])
+            realized_mtm_roc = terminal_mark / entry_mark - 1.0
+        else:
+            mdd, mdd_date = None, None
+            realized_mtm_roc = None
+            terminal_mark = None
+
+        dte = float(entry["days_to_expiry"])
+        # HTM economics at entry mark
+        roc_htm = (1.0 / entry_mark - 1.0) if entry_mark > 0 else None
+        apr_locked = float(entry["impliedApy"])  # consistent with P=(1+i)^(-d/365)
+
+        rows.append(
+            {
+                "expiry": str(entry["expiry"]),
+                "status": entry["status"] if "status" in entry.index else c["status"].iloc[0],
+                "ok": True,
+                "entry_date": str(entry["timestamp"])[:10],
+                "entry_dte": dte,
+                "entry_implied_apy": apr_locked,
+                "entry_underlying_apy": float(entry["underlyingApy"])
+                if "underlyingApy" in entry.index and pd.notna(entry["underlyingApy"])
+                else None,
+                "entry_gap": float(entry["gap"]),
+                "risk_adjusted_score": float(entry["risk_adjusted"]),
+                "entry_pt_mark": entry_mark,
+                "max_drawdown": mdd,
+                "max_drawdown_date": mdd_date[:10] if mdd_date else None,
+                "roc_htm": roc_htm,
+                "apr_locked": apr_locked,
+                "terminal_pt_mark": terminal_mark,
+                "roc_mtm_to_last": realized_mtm_roc,
+                "address": str(c["market"].iloc[0]) if "market" in c.columns else None,
+            }
+        )
+
+    out = pd.DataFrame(rows)
+    if not out.empty:
+        cache_write_csv("best_entry_mdd_roc", out)
+    return out

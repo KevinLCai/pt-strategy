@@ -1,0 +1,40 @@
+{
+  "name": "points_event_study_summary",
+  "fetched_at_utc": "2026-12-13T17:27:19Z",
+  "meta": {},
+  "data": {
+    "n_transitions": 32,
+    "susde_uplift": [
+      {
+        "bucket": "14-60",
+        "implied_uplift": 0.07382379624383495,
+        "gap_uplift": 0.049248765537874155,
+        "n_markets_points": 13,
+        "n_markets_no_points": 1
+      },
+      {
+        "bucket": "60-120",
+        "implied_uplift": 0.09939912261327574,
+        "gap_uplift": 0.05334639449772028,
+        "n_markets_points": 13,
+        "n_markets_no_points": 2
+      }
+    ],
+    "cusdo_uplift": [
+      {
+        "bucket": "14-60",
+        "implied_uplift": 0.054557557269059365,
+        "gap_uplift": 0.050077694138197223,
+        "n_markets_points": 1,
+        "n_markets_no_points": 2
+      },
+      {
+        "bucket": "60-120",
+        "implied_uplift": -0.012021065535907455,
+        "gap_uplift": -0.01789252154538484,
+        "n_markets_points": 1,
+        "n_markets_no_points": 2
+      }
+    ]
+  }
+}

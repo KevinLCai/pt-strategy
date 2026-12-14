@@ -9,7 +9,8 @@ Pendle PT risk premium strategy.
 | `notebooks/03_susdai_trade.ipynb` | Unlevered PT-sUSDai (25 Feb 2027) memo — returns, stress, capacity |
 | `analysis/04_susdai_credit.ipynb` | sUSDai / USD.AI credit assessment (outline) |
 | `analysis/05_risk_management.ipynb` | Risk management — credit, secondary liquidity, smart contract |
-| `analysis/06_backtest.ipynb` | Backtest — incentive premium (w/ tests) + prior PT-sUSDai / entry timing |
+| `analysis/06a_incentive_premium.ipynb` | Stats — do incentive/points programmes create a PT premium? |
+| `analysis/06b_susdai_history.ipynb` | Backtest — PT-sUSDai history, RA entry, MDD / RoC / APR |
 
 Helpers for the memo: `analysis/susdai.py`. Cached pulls + CSVs: `data/susdai/`.
 

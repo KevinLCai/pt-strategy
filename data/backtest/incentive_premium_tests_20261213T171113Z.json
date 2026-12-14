@@ -1,0 +1,38 @@
+{
+  "name": "incentive_premium_tests",
+  "fetched_at_utc": "2026-12-13T17:11:13Z",
+  "meta": {},
+  "data": {
+    "metric": "gap",
+    "summary": {
+      "n_points": 7,
+      "n_no_points": 5,
+      "mean_points": 0.017051127806453983,
+      "mean_no_points": -0.001555214848815438,
+      "median_points": 0.008213455357441335,
+      "median_no_points": 0.0002736938433415617
+    },
+    "welch_t": {
+      "ok": true,
+      "n_points": 7,
+      "n_no_points": 5,
+      "mean_points": 0.017051127806453983,
+      "mean_no_points": -0.001555214848815438,
+      "diff": 0.01860634265526942,
+      "t_stat": 1.7369585971662045,
+      "df": 6.539475815760716,
+      "p_value_two_sided": 0.12897468578630172,
+      "significant_5pct": false
+    },
+    "mann_whitney": {
+      "ok": true,
+      "n_points": 7,
+      "n_no_points": 5,
+      "U": 12.0,
+      "z": -0.8931977372352652,
+      "p_value_two_sided": 0.3717512896455608,
+      "significant_5pct": false
+    },
+    "caveat": "Cross-section is one snapshot; markets are not i.i.d. Treat p-values as descriptive, not definitive causal proof."
+  }
+}
