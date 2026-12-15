@@ -30,10 +30,16 @@ SY = "0x30ccf4bbee313fcd19f3e295b3ba2920a24e2f62"
 SUSDAI = "0x0b2b2b2076d95dda7817e785989fe353fe955ef9"
 USDAI = "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef"
 USDC = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+WETH = "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"
 # Pendle Router V4 — same address on Arbitrum as other major chains (Hosted SDK convert `tx.to`)
 PENDLE_ROUTER = "0x888888888889758F76e7103c6CbF23ABbF58F946"
 PENDLE_ROUTER_STATIC = "0x263833d47eA3fA4a30d59B2E6C1A0e682eF1C078"
 PENDLE_MARKET_FACTORY_V3 = "0x2FCb47B58350cD377f94d3821e7373Df60bD9Ced"
+# Arbitrum Nitro precompile used for L1 calldata gas component
+ARB_NODE_INTERFACE = "0x00000000000000000000000000000000000000C8"
+# Circle USDC (FiatToken) storage: balances[account] @ slot 9, allowances[owner][spender] @ slot 10
+USDC_BALANCE_SLOT = 9
+USDC_ALLOWANCE_SLOT = 10
 
 # Named dependency map for risk / diligence (Arbitrum).
 # `role`: why this trade touches or relies on the contract.
@@ -128,6 +134,8 @@ BOOK_NAV_USD = 1_000_000.0
 ISSUER_CAP = 0.25
 BASE_SIZE_USD = BOOK_NAV_USD * ISSUER_CAP  # $250k
 QUOTE_SIZES_USD = (100_000, 250_000, 500_000)
+# Pendle app default slippage tolerance for Buy PT (0.02%). Drives contract minPtOut.
+ENTRY_SLIPPAGE = 0.0002
 
 PENDLE_BASE = "https://api-v2.pendle.finance/core"
 QUOTE_RECEIVER = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"
@@ -459,9 +467,25 @@ def fixed_apy_from_pt_price(pt_effective: float, days: float) -> float | None:
     return (1.0 / pt_effective) ** (365.0 / days) - 1.0
 
 
+def _min_pt_out_from_route(route: dict[str, Any]) -> float | None:
+    """Guaranteed PT out from convert `contractParamInfo.contractCallParams` (minPtOut)."""
+    cpi = route.get("contractParamInfo") or {}
+    names = cpi.get("contractCallParamsName") or []
+    params = cpi.get("contractCallParams") or []
+    if "minPtOut" not in names:
+        return None
+    raw = params[names.index("minPtOut")]
+    try:
+        return int(raw) / 1e18
+    except (TypeError, ValueError):
+        return None
+
+
 def fetch_entry_quotes(
     sizes_usd: tuple[int, ...] | list[int] = QUOTE_SIZES_USD,
     sess: requests.Session | None = None,
+    *,
+    slippage: float = ENTRY_SLIPPAGE,
 ) -> PullResult:
     sess = sess or _session()
     source = f"{PENDLE_BASE}/v3/sdk/{CHAIN_ID}/convert USDC->PT"
@@ -471,12 +495,16 @@ def fetch_entry_quotes(
         for size in sizes_usd:
             amount_wei = int(size * 1_000_000)  # USDC 6dp
             try:
-                route = pendle_convert(USDC, amount_wei, PT, sess=sess)
+                route = pendle_convert(USDC, amount_wei, PT, sess=sess, slippage=slippage)
                 data = route.get("data") or {}
                 out = (route.get("outputs") or [{}])[0]
-                pt_out = int(out.get("amount") or 0) / 1e18
+                pt_out_expected = int(out.get("amount") or 0) / 1e18
+                pt_out_min = _min_pt_out_from_route(route)
+                # Memo Net APR uses min receive (slippage-bounded), matching the UI min PT.
+                pt_out = pt_out_min if pt_out_min is not None else pt_out_expected
                 usdc_in = float(size)
                 pt_eff = _pt_effective_from_usdc(usdc_in, pt_out)
+                pt_eff_expected = _pt_effective_from_usdc(usdc_in, pt_out_expected)
                 impact = float(data.get("priceImpact") or 0)
                 rows.append(
                     {
@@ -484,9 +512,15 @@ def fetch_entry_quotes(
                         "ok": True,
                         "error": None,
                         "pt_out": pt_out,
+                        "pt_out_expected": pt_out_expected,
+                        "pt_out_min": pt_out_min,
+                        "slippage": slippage,
                         "usdc_in": usdc_in,
                         "pt_effective": pt_eff,
                         "fixed_apy_formula": fixed_apy_from_pt_price(pt_eff, days),
+                        "fixed_apy_expected": fixed_apy_from_pt_price(pt_eff_expected, days)
+                        if pt_eff_expected is not None
+                        else None,
                         "effective_apy_sdk": data.get("effectiveApy"),
                         "price_impact": impact,
                         "price_impact_bp": impact * 10_000,
@@ -503,9 +537,13 @@ def fetch_entry_quotes(
                         "ok": False,
                         "error": str(exc)[:300],
                         "pt_out": None,
+                        "pt_out_expected": None,
+                        "pt_out_min": None,
+                        "slippage": slippage,
                         "usdc_in": float(size),
                         "pt_effective": None,
                         "fixed_apy_formula": None,
+                        "fixed_apy_expected": None,
                         "effective_apy_sdk": None,
                         "price_impact": None,
                         "price_impact_bp": None,
@@ -516,7 +554,11 @@ def fetch_entry_quotes(
                     }
                 )
             time.sleep(0.4)
-        path = cache_write("pendle_entry_quotes", rows, meta={"source": source, "days": days})
+        path = cache_write(
+            "pendle_entry_quotes",
+            rows,
+            meta={"source": source, "days": days, "slippage": slippage},
+        )
         return PullResult(True, source, utc_now_iso(), rows, cache_path=str(path))
     except Exception as exc:  # noqa: BLE001
         return PullResult(False, source, utc_now_iso(), error=str(exc))
@@ -949,33 +991,246 @@ def fetch_maturity_exit_quotes(
 # On-chain
 # ---------------------------------------------------------------------------
 
-def _eth_call(to: str, data: str) -> str:
-    last_err = None
+def _eth_rpc(method: str, params: list[Any], *, timeout: int = 45) -> Any:
+    last_err: Any = None
     for rpc in ARB_RPCS:
         try:
             resp = requests.post(
                 rpc,
-                json={
-                    "jsonrpc": "2.0",
-                    "id": 1,
-                    "method": "eth_call",
-                    "params": [{"to": to, "data": data}, "latest"],
-                },
-                timeout=30,
+                json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                timeout=timeout,
                 headers={"User-Agent": USER_AGENT},
             )
             resp.raise_for_status()
-            result = resp.json().get("result")
-            if result and result != "0x":
-                return result
-            last_err = f"empty result from {rpc}: {resp.json()}"
+            payload = resp.json()
+            if "error" in payload:
+                last_err = payload["error"]
+                continue
+            return payload.get("result")
         except Exception as exc:  # noqa: BLE001
             last_err = str(exc)
-    raise RuntimeError(last_err or "eth_call failed")
+    raise RuntimeError(last_err or f"{method} failed")
+
+
+def _eth_call(to: str, data: str) -> str:
+    result = _eth_rpc("eth_call", [{"to": to, "data": data}, "latest"])
+    if result and result != "0x":
+        return result
+    raise RuntimeError(f"empty eth_call result for {to}")
 
 
 def _dec(result: str) -> int:
     return int(result, 16)
+
+
+def _mapping_slot(key_addr: str, slot: int) -> str:
+    from web3 import Web3
+
+    raw = bytes.fromhex(key_addr[2:].lower().zfill(64) + format(int(slot), "064x"))
+    return "0x" + Web3.keccak(raw).hex().removeprefix("0x")
+
+
+def _mapping_slot2(key_a: str, key_b: str, slot: int) -> str:
+    from web3 import Web3
+
+    inner = _mapping_slot(key_a, slot)
+    raw = bytes.fromhex(key_b[2:].lower().zfill(64) + inner[2:])
+    return "0x" + Web3.keccak(raw).hex().removeprefix("0x")
+
+
+def fetch_eth_usd(sess: requests.Session | None = None) -> PullResult:
+    """ETH/USD for gas costing — Pendle WETH price first, CoinGecko fallback."""
+    sess = sess or _session()
+    source = f"{PENDLE_BASE}/v1/prices/assets WETH"
+    try:
+        resp = _request(
+            sess,
+            "GET",
+            f"{PENDLE_BASE}/v1/prices/assets",
+            params={"ids": f"{CHAIN_ID}-{WETH}"},
+        )
+        if resp.status_code == 200:
+            prices = (resp.json() or {}).get("prices") or {}
+            px = prices.get(f"{CHAIN_ID}-{WETH.lower()}") or prices.get(f"{CHAIN_ID}-{WETH}")
+            if px is None:
+                # API may normalize address casing in keys
+                for k, v in prices.items():
+                    if k.lower().endswith(WETH.lower()):
+                        px = v
+                        break
+            if px is not None:
+                out = {"eth_usd": float(px), "source": "pendle_weth"}
+                path = cache_write("eth_usd", out, meta={"source": source})
+                return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
+        # fallback
+        source = "coingecko ethereum/usd"
+        cg = sess.get(
+            "https://api.coingecko.com/api/v3/simple/price",
+            params={"ids": "ethereum", "vs_currencies": "usd"},
+            timeout=30,
+        )
+        cg.raise_for_status()
+        eth_usd = float(cg.json()["ethereum"]["usd"])
+        out = {"eth_usd": eth_usd, "source": "coingecko"}
+        path = cache_write("eth_usd", out, meta={"source": source})
+        return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
+
+
+def estimate_entry_gas(
+    size_usd: float = BASE_SIZE_USD,
+    *,
+    include_approve: bool = True,
+    sess: requests.Session | None = None,
+) -> PullResult:
+    """Gas USD for the live USDC→PT entry call (Pendle ``swapExactTokenForPt``).
+
+    Uses Hosted SDK convert ``tx`` calldata, then:
+      1. ``eth_estimateGas`` with USDC balance/allowance state overrides
+      2. Arbitrum ``NodeInterface.gasEstimateL1Component`` for L1 calldata gas
+      3. Live ``eth_gasPrice`` × ETH/USD
+
+    Falls back to SDK ``data.gasUsed`` if on-chain estimate reverts.
+    Optional one-time USDC ``approve(Router, max)`` is estimated separately and
+    added when ``include_approve`` is True (first-trade path).
+    """
+    sess = sess or _session()
+    source = f"entry gas USDC→PT ${size_usd:,.0f}"
+    try:
+        amount_wei = int(float(size_usd) * 1_000_000)
+        route = pendle_convert(USDC, amount_wei, PT, sess=sess)
+        tx = route.get("tx") or {}
+        data = route.get("data") or {}
+        method = ((route.get("contractParamInfo") or {}).get("method")) or "swapExactTokenForPt"
+        sdk_gas = int(data.get("gasUsed") or 0) or None
+        if not tx.get("to") or not tx.get("data"):
+            raise RuntimeError("convert route missing tx.to / tx.data")
+
+        from_addr = (tx.get("from") or QUOTE_RECEIVER).lower()
+        to_addr = tx["to"]
+        call_data = tx["data"]
+        if not call_data.startswith("0x"):
+            call_data = "0x" + call_data
+
+        bal_slot = _mapping_slot(from_addr, USDC_BALANCE_SLOT)
+        allow_slot = _mapping_slot2(from_addr, PENDLE_ROUTER.lower(), USDC_ALLOWANCE_SLOT)
+        overrides = {
+            USDC: {
+                "stateDiff": {
+                    bal_slot: "0x" + format(10**15, "064x"),  # 1e9 USDC
+                    allow_slot: "0x" + ("f" * 64),
+                }
+            }
+        }
+
+        gas_l2 = None
+        gas_source = None
+        estimate_error = None
+        try:
+            est_hex = _eth_rpc(
+                "eth_estimateGas",
+                [
+                    {
+                        "from": from_addr,
+                        "to": to_addr,
+                        "data": call_data,
+                        "value": "0x0",
+                    },
+                    "latest",
+                    overrides,
+                ],
+            )
+            gas_l2 = int(est_hex, 16)
+            gas_source = "eth_estimateGas+stateDiff"
+        except Exception as exc:  # noqa: BLE001
+            estimate_error = str(exc)
+            if sdk_gas is None:
+                raise
+            gas_l2 = sdk_gas
+            gas_source = "pendle_sdk_gasUsed"
+
+        gas_l1 = 0
+        try:
+            from eth_abi import encode
+            from web3 import Web3
+
+            selector = Web3.keccak(text="gasEstimateL1Component(address,bool,bytes)")[:4]
+            encoded = encode(
+                ["address", "bool", "bytes"],
+                [Web3.to_checksum_address(to_addr), False, bytes.fromhex(call_data[2:])],
+            )
+            l1_data = "0x" + selector.hex().removeprefix("0x") + encoded.hex()
+            l1_res = _eth_rpc("eth_call", [{"to": ARB_NODE_INTERFACE, "data": l1_data}, "latest"])
+            gas_l1 = int(l1_res[2:66], 16)
+        except Exception as exc:  # noqa: BLE001
+            estimate_error = (estimate_error + "; " if estimate_error else "") + f"L1 component: {exc}"
+
+        gas_swap = int(gas_l2) + int(gas_l1)
+        gas_price_wei = int(_eth_rpc("eth_gasPrice", []), 16)
+
+        approve_gas = None
+        if include_approve:
+            # approve(address,uint256) — first-trade path if allowance is zero
+            approve_data = (
+                "0x095ea7b3"
+                + PENDLE_ROUTER[2:].lower().zfill(64)
+                + ("f" * 64)
+            )
+            try:
+                approve_gas = int(
+                    _eth_rpc(
+                        "eth_estimateGas",
+                        [{"from": from_addr, "to": USDC, "data": approve_data, "value": "0x0"}, "latest"],
+                    ),
+                    16,
+                )
+            except Exception:
+                approve_gas = 46_000  # typical ERC-20 approve
+
+        gas_total = gas_swap + (int(approve_gas) if approve_gas is not None else 0)
+        eth_px = fetch_eth_usd(sess=sess)
+        if not eth_px.ok:
+            raise RuntimeError(f"ETH/USD failed: {eth_px.error}")
+        eth_usd = float(eth_px.data["eth_usd"])
+        gas_eth = gas_total * gas_price_wei / 1e18
+        gas_usd = gas_eth * eth_usd
+        swap_usd = (gas_swap * gas_price_wei / 1e18) * eth_usd
+        approve_usd = (
+            None
+            if approve_gas is None
+            else (int(approve_gas) * gas_price_wei / 1e18) * eth_usd
+        )
+
+        out = {
+            "size_usd": float(size_usd),
+            "method": method,
+            "tx_to": to_addr,
+            "tx_from": from_addr,
+            "aggregator": data.get("aggregatorType"),
+            "gas_l2": int(gas_l2),
+            "gas_l1_component": int(gas_l1),
+            "gas_swap": gas_swap,
+            "gas_approve": approve_gas,
+            "gas_total": gas_total,
+            "gas_source": gas_source,
+            "sdk_gas_used": sdk_gas,
+            "gas_price_wei": gas_price_wei,
+            "gas_price_gwei": gas_price_wei / 1e9,
+            "eth_usd": eth_usd,
+            "eth_usd_source": eth_px.data.get("source"),
+            "gas_eth": gas_eth,
+            "gas_usd": gas_usd,
+            "gas_usd_swap_only": swap_usd,
+            "gas_usd_approve": approve_usd,
+            "include_approve": include_approve,
+            "estimate_error": estimate_error,
+            "tx_data_bytes": (len(call_data) - 2) // 2,
+        }
+        path = cache_write("entry_gas_estimate", out, meta={"source": source})
+        return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
 
 
 def fetch_onchain() -> PullResult:
@@ -1124,17 +1379,22 @@ def fetch_pt_top_holders(
                     continue
                 texts = [td.get_text(" ", strip=True) for td in tr.select("td")]
                 # typical: rank | address | blank | quantity | share% | blank
-                qty = None
+                # Do not take the rank integer as quantity — prefer the largest
+                # comma-formatted balance in the row.
+                nums: list[float] = []
                 share = None
                 for t in texts:
-                    if qty is None and re.fullmatch(r"[0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?", t):
-                        qty = float(t.replace(",", ""))
-                        continue
-                    if share is None and t.endswith("%"):
+                    if t.endswith("%"):
                         try:
-                            share = float(t.rstrip("%"))
+                            share = float(t.rstrip("%").replace(",", ""))
                         except ValueError:
                             pass
+                        continue
+                    if re.fullmatch(r"[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+\.[0-9]+", t):
+                        nums.append(float(t.replace(",", "")))
+                    elif re.fullmatch(r"[0-9]{4,}", t):
+                        nums.append(float(t))
+                qty = max(nums) if nums else None
                 if qty is None:
                     continue
                 seen.add(addr)
@@ -1411,7 +1671,6 @@ def capacity_table(
         ]
         return max(ok) if ok else None
 
-    pool_20 = None if pool_liquidity_usd is None else pool_liquidity_usd * 0.20
     book_25 = BOOK_NAV_USD * ISSUER_CAP
 
     # Exit capacity on expiry: largest size with |best_cost| < 1%
@@ -1428,9 +1687,9 @@ def capacity_table(
         "largest_entry_lt_25bp": largest_under(25),
         "largest_entry_lt_50bp": largest_under(50),
         "max_routable_lt_100bp": None if not max_routable else (max_routable.get("best") or {}).get("size_usd"),
-        "size_at_20pct_pool": pool_20,
         "size_at_25pct_book": book_25,
         "base_size_usd": BASE_SIZE_USD,
+        "pool_liquidity_usd": pool_liquidity_usd,
         "pendle_share_of_susdai": pendle_share,
         "expiry_day_dex_capacity_lt_1pct": expiry_cap,
         "borrow_funding": "not binding (unlevered cash PT)",
@@ -1813,11 +2072,11 @@ def headline_markdown(bundle: SusdaiBundle) -> str:
 
     lines.append("")
     cap = bundle.capacity
-    pool20 = cap.get("size_at_20pct_pool")
-    pool20_s = "n/a" if pool20 is None else f"${pool20:,.0f}"
+    pool_liq = cap.get("pool_liquidity_usd")
+    pool_s = "n/a" if pool_liq is None else f"${float(pool_liq):,.0f}"
     lines.append(
         f"Capacity: base **${cap.get('size_at_25pct_book', BASE_SIZE_USD):,.0f}**; "
-        f"20% of pool ≈ {pool20_s}; "
+        f"pool liquidity ≈ {pool_s}; "
         f"largest quoted entry <25 bp = {cap.get('largest_entry_lt_25bp')}; "
         f"max routable ≈ {cap.get('max_routable_lt_100bp')}. "
         f"Borrow/funding is **not binding**."

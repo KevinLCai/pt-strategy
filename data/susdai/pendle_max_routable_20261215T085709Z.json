@@ -1,0 +1,132 @@
+{
+  "name": "pendle_max_routable",
+  "fetched_at_utc": "2026-12-15T08:57:09Z",
+  "meta": {
+    "source": "pendle convert binary search max routable"
+  },
+  "data": {
+    "best": {
+      "size_usd": 2755822,
+      "ok": true,
+      "price_impact_bp": 99.94635026726573,
+      "pt_out": 2789725.7115802015,
+      "pt_effective": 0.9878469372671776,
+      "fixed_apy_formula": 0.06429144322119051,
+      "effective_apy_sdk": 0.06544842280164609,
+      "error": null
+    },
+    "tried": [
+      {
+        "size_usd": 2525000,
+        "ok": true,
+        "price_impact_bp": 84.09400588333253,
+        "pt_out": 2560157.294849708,
+        "pt_effective": 0.9862675254678943,
+        "fixed_apy_formula": 0.0730050899192567,
+        "effective_apy_sdk": 0.07387014633450395,
+        "error": null
+      },
+      {
+        "size_usd": 3762500,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Multi-routing: No routes available\",\"error\":\"Bad Request\"}"
+      },
+      {
+        "size_usd": 3143750,
+        "ok": true,
+        "price_impact_bp": 142.10556774247857,
+        "pt_out": 3168874.436613247,
+        "pt_effective": 0.9920714950636862,
+        "fixed_apy_formula": 0.041397210614176894,
+        "effective_apy_sdk": 0.043008678282971946,
+        "error": null
+      },
+      {
+        "size_usd": 2834375,
+        "ok": true,
+        "price_impact_bp": 106.22810752433129,
+        "pt_out": 2867425.001444549,
+        "pt_effective": 0.9884739787691399,
+        "fixed_apy_formula": 0.06085553259593679,
+        "effective_apy_sdk": 0.06211047541306014,
+        "error": null
+      },
+      {
+        "size_usd": 2679687,
+        "ok": true,
+        "price_impact_bp": 94.33144442488671,
+        "pt_out": 2714193.0079944795,
+        "pt_effective": 0.9872868259947453,
+        "fixed_apy_formula": 0.06737186759669678,
+        "effective_apy_sdk": 0.06843331377814921,
+        "error": null
+      },
+      {
+        "size_usd": 2757031,
+        "ok": false,
+        "error": "request failed"
+      },
+      {
+        "size_usd": 2718359,
+        "ok": true,
+        "price_impact_bp": 97.14807255116416,
+        "pt_out": 2752579.6245913324,
+        "pt_effective": 0.9875677984805206,
+        "fixed_apy_formula": 0.06582528180735858,
+        "effective_apy_sdk": 0.06693532589774565,
+        "error": null
+      },
+      {
+        "size_usd": 2737695,
+        "ok": true,
+        "price_impact_bp": 98.55854036588434,
+        "pt_out": 2771764.1999233193,
+        "pt_effective": 0.9877084782593477,
+        "fixed_apy_formula": 0.06505193077918192,
+        "effective_apy_sdk": 0.06618623033973958,
+        "error": null
+      },
+      {
+        "size_usd": 2747363,
+        "ok": true,
+        "price_impact_bp": 99.25633497253972,
+        "pt_out": 2781356.4859384755,
+        "pt_effective": 0.9877780909745536,
+        "fixed_apy_formula": 0.0646695009844247,
+        "effective_apy_sdk": 0.06581591785569318,
+        "error": null
+      },
+      {
+        "size_usd": 2752197,
+        "ok": true,
+        "price_impact_bp": 99.63443420878532,
+        "pt_out": 2786143.893621684,
+        "pt_effective": 0.9878158146464012,
+        "fixed_apy_formula": 0.0644623279328358,
+        "effective_apy_sdk": 0.06561479194978714,
+        "error": null
+      },
+      {
+        "size_usd": 2754614,
+        "ok": true,
+        "price_impact_bp": 99.82299207384011,
+        "pt_out": 2788537.5958058913,
+        "pt_effective": 0.987834628495985,
+        "fixed_apy_formula": 0.06435902296430251,
+        "effective_apy_sdk": 0.06551450164805828,
+        "error": null
+      },
+      {
+        "size_usd": 2755822,
+        "ok": true,
+        "price_impact_bp": 99.94635026726573,
+        "pt_out": 2789725.7115802015,
+        "pt_effective": 0.9878469372671776,
+        "fixed_apy_formula": 0.06429144322119051,
+        "effective_apy_sdk": 0.06544842280164609,
+        "error": null
+      }
+    ],
+    "max_impact_bp": 100
+  }
+}

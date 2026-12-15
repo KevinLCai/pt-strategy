@@ -1,0 +1,32 @@
+{
+  "name": "entry_gas_estimate",
+  "fetched_at_utc": "2026-12-15T13:28:50Z",
+  "meta": {
+    "source": "entry gas USDC\u2192PT $250,000"
+  },
+  "data": {
+    "size_usd": 250000.0,
+    "method": "swapExactTokenForPt",
+    "tx_to": "0x888888888889758F76e7103c6CbF23ABbF58F946",
+    "tx_from": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+    "aggregator": "OKX",
+    "gas_l2": 1613118,
+    "gas_l1_component": 17101,
+    "gas_swap": 1630219,
+    "gas_approve": 59535,
+    "gas_total": 1689754,
+    "gas_source": "eth_estimateGas+stateDiff",
+    "sdk_gas_used": 1525104,
+    "gas_price_wei": 20022000,
+    "gas_price_gwei": 0.020022,
+    "eth_usd": 1402.83679834,
+    "eth_usd_source": "pendle_weth",
+    "gas_eth": 3.3832254588e-05,
+    "gas_usd": 0.0474611317068537,
+    "gas_usd_swap_only": 0.045788936537516894,
+    "gas_usd_approve": 0.0016721951693368,
+    "include_approve": true,
+    "estimate_error": null,
+    "tx_data_bytes": 3492
+  }
+}

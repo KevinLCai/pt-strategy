@@ -1,0 +1,31 @@
+{
+  "name": "pendle_entry_quotes",
+  "fetched_at_utc": "2026-12-15T14:23:55Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v3/sdk/42161/convert USDC->PT",
+    "days": 71.40006405741897,
+    "slippage": 0.0002
+  },
+  "data": [
+    {
+      "size_usd": 250000,
+      "ok": true,
+      "error": null,
+      "pt_out": 255409.96367293468,
+      "pt_out_expected": 255461.05588411153,
+      "pt_out_min": 255409.96367293468,
+      "slippage": 0.0002,
+      "usdc_in": 250000.0,
+      "pt_effective": 0.9788185096809207,
+      "fixed_apy_formula": 0.11565743449502386,
+      "fixed_apy_expected": 0.11679878913790875,
+      "effective_apy_sdk": 0.11172746707923453,
+      "price_impact": -0.00039642354858862095,
+      "price_impact_bp": -3.9642354858862094,
+      "fee_usd": 166.2161429205764,
+      "implied_apy_before": 0.11868576328533287,
+      "implied_apy_after": 0.11633536512049614,
+      "aggregator": "KYBERSWAP"
+    }
+  ]
+}

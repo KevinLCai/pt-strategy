@@ -1,0 +1,23 @@
+{
+  "name": "maturity_exit_quotes",
+  "fetched_at_utc": "2026-12-15T15:46:37Z",
+  "meta": {
+    "source": "kyber+odos maturity exits"
+  },
+  "data": [
+    {
+      "size_usd": 255415,
+      "susdai_in": 225549.8176847767,
+      "kyber_ok": true,
+      "kyber_usdc_out": 255107.04785,
+      "kyber_cost": -0.0003072570047717438,
+      "kyber_error": null,
+      "odos_ok": false,
+      "odos_usdc_out": null,
+      "odos_price_impact_pct": null,
+      "odos_error": "odos 530: {\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/\",\"title\":\"Error 1033: Cloudflare Tunnel error\",\"status\":530,\"detail\":\"The host is configured as a Cloudflare Tunnel, but Cloudflare is currently unable to reach it.\",\"instance\":\"a6",
+      "best_usdc_out": 255107.04785,
+      "best_cost_vs_size": -0.0012056932834798584
+    }
+  ]
+}

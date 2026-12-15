@@ -1,0 +1,11 @@
+{
+  "name": "eth_usd",
+  "fetched_at_utc": "2026-12-15T14:02:25Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v1/prices/assets WETH"
+  },
+  "data": {
+    "eth_usd": 1395.77128999,
+    "source": "pendle_weth"
+  }
+}

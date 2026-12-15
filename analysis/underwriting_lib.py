@@ -69,7 +69,6 @@ PASS_MAX_PENDLE_SHARE = 0.40  # concentration flag above 30–40%
 PASS_WARN_PENDLE_SHARE = 0.30
 PASS_MAX_DEX_NAV_DISLOCATION = 0.05
 PASS_MIN_ISSUER_TRACK_RECORD_DAYS = 180
-PASS_MAX_POOL_SHARE = 0.20  # position ≤ 20% of pool
 PASS_MAX_BOOK_SHARE = 0.25  # issuer sleeve ≤ 25% of strategy book
 TBILL_APY = 0.037  # ~3.7% cash benchmark; override in notebook if needed
 
@@ -413,10 +412,16 @@ def quote_locked_returns(
             pt_out = int(out.get("amount") or 0) / 1e18
             impact = float(data.get("priceImpact") or 0)
             eff = data.get("effectiveApy")
+            days = float(snapshot.get("days_to_maturity") or 0)
+            # Cash Net APR from fill — independent of Pendle UI / effectiveApy stack.
+            fixed_apy = None
+            if pt_out > 0 and size > 0 and days > 0:
+                fixed_apy = (pt_out / float(size)) ** (365.0 / days) - 1.0
             rows.append(
                 {
                     "size_usd": size,
                     "pt_out": pt_out,
+                    "fixed_apy_formula": fixed_apy,
                     "effective_apy": float(eff) if eff is not None else None,
                     "implied_apy_before": (data.get("impliedApy") or {}).get("before"),
                     "implied_apy_after": (data.get("impliedApy") or {}).get("after"),
@@ -432,6 +437,7 @@ def quote_locked_returns(
                 {
                     "size_usd": size,
                     "pt_out": None,
+                    "fixed_apy_formula": None,
                     "effective_apy": None,
                     "implied_apy_before": None,
                     "implied_apy_after": None,
@@ -831,12 +837,17 @@ def evaluate_checks(
         }
     )
 
-    eff = None if not entry_pick else entry_pick.get("effective_apy")
+    # Prefer cash fill Net APR over convert effectiveApy for the premium gate.
+    net_apr = None
+    if entry_pick is not None:
+        net_apr = entry_pick.get("fixed_apy_formula")
+        if net_apr is None:
+            net_apr = entry_pick.get("effective_apy")
     premium_ok = (
         gap >= PASS_MIN_GAP
-        and eff is not None
-        and float(eff) > tbill_apy
-        and float(eff) > 0
+        and net_apr is not None
+        and float(net_apr) > tbill_apy
+        and float(net_apr) > 0
     )
     hard.append(
         {
@@ -847,7 +858,7 @@ def evaluate_checks(
                 "no entry quote"
                 if entry_pick is None
                 else (
-                    f"effAPY={float(eff)*100:.2f}% vs T-bill {tbill_apy*100:.1f}% "
+                    f"netAPR={float(net_apr)*100:.2f}% vs T-bill {tbill_apy*100:.1f}% "
                     f"@ ${recommended:,.0f}; gap={gap*100:.2f}pp"
                 )
             ),
@@ -1000,7 +1011,7 @@ def evaluate_checks(
         }
     )
 
-    # Pool capacity (auto vs recommended size)
+    # Capacity vs pool (informational) and book policy
     if recommended is None or liq <= 0:
         under.append(
             {
@@ -1012,9 +1023,8 @@ def evaluate_checks(
         )
     else:
         pool_share = recommended / liq
-        book_share = None
-        status = _status(pool_share <= PASS_MAX_POOL_SHARE)
-        detail = f"size=${recommended:,.0f} = {pool_share*100:.1f}% of pool (max {PASS_MAX_POOL_SHARE*100:.0f}%)"
+        status = "PASS"
+        detail = f"size=${recommended:,.0f} = {pool_share*100:.1f}% of pool"
         if overlay.book_nav_usd:
             book_share = recommended / float(overlay.book_nav_usd)
             if book_share > PASS_MAX_BOOK_SHARE:

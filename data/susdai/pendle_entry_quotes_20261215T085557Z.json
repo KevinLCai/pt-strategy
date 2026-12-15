@@ -1,0 +1,90 @@
+{
+  "name": "pendle_entry_quotes",
+  "fetched_at_utc": "2026-12-15T08:55:57Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v3/sdk/42161/convert USDC->PT",
+    "days": 71.62789073655092
+  },
+  "data": [
+    {
+      "size_usd": 100000,
+      "ok": true,
+      "error": null,
+      "pt_out": 102155.5426993719,
+      "usdc_in": 100000.0,
+      "pt_effective": 0.9788994053341253,
+      "fixed_apy_formula": 0.11479955901432448,
+      "effective_apy_sdk": 0.11220809927974984,
+      "price_impact": -0.0009459474005986755,
+      "price_impact_bp": -9.459474005986754,
+      "fee_usd": 66.65407473783795,
+      "implied_apy_before": 0.11868124582811723,
+      "implied_apy_after": 0.11713768395818258,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 250000,
+      "ok": true,
+      "error": null,
+      "pt_out": 255352.50433177006,
+      "usdc_in": 250000.0,
+      "pt_effective": 0.9790387631177654,
+      "fixed_apy_formula": 0.11399118519957274,
+      "effective_apy_sdk": 0.11172177365594216,
+      "price_impact": -0.0010881541892895602,
+      "price_impact_bp": -10.881541892895601,
+      "fee_usd": 166.62595243657728,
+      "implied_apy_before": 0.11868126610083563,
+      "implied_apy_after": 0.11628930291753226,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 500000,
+      "ok": true,
+      "error": null,
+      "pt_out": 510604.100307751,
+      "usdc_in": 500000.0,
+      "pt_effective": 0.9792322460760505,
+      "fixed_apy_formula": 0.11287000933949143,
+      "effective_apy_sdk": 0.11097932680977318,
+      "price_impact": -0.0012855255685184906,
+      "price_impact_bp": -12.855255685184906,
+      "fee_usd": 333.230551125465,
+      "implied_apy_before": 0.11868124582813677,
+      "implied_apy_after": 0.11623226378104912,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 1000000,
+      "ok": true,
+      "error": null,
+      "pt_out": 1020909.6408967526,
+      "usdc_in": 1000000.0,
+      "pt_effective": 0.9795186174572846,
+      "fixed_apy_formula": 0.11121304927999431,
+      "effective_apy_sdk": 0.11002498633887536,
+      "price_impact": -0.0015775090371367743,
+      "price_impact_bp": -15.775090371367742,
+      "fee_usd": 666.3777202741942,
+      "implied_apy_before": 0.11868126610086516,
+      "implied_apy_after": 0.11071259121403765,
+      "aggregator": "KYBERSWAP"
+    },
+    {
+      "size_usd": 1250000,
+      "ok": true,
+      "error": null,
+      "pt_out": 1275155.7781296745,
+      "usdc_in": 1250000.0,
+      "pt_effective": 0.980272388235913,
+      "fixed_apy_formula": 0.10686577861364754,
+      "effective_apy_sdk": 0.10602264140189321,
+      "price_impact": -0.0023452361581338486,
+      "price_impact_bp": -23.452361581338486,
+      "fee_usd": 832.920502250574,
+      "implied_apy_before": 0.11868126610088492,
+      "implied_apy_after": 0.10152520930111364,
+      "aggregator": "KYBERSWAP"
+    }
+  ]
+}

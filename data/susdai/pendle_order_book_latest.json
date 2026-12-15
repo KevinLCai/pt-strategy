@@ -1,6 +1,6 @@
 {
   "name": "pendle_order_book",
-  "fetched_at_utc": "2026-12-15T00:19:37Z",
+  "fetched_at_utc": "2026-12-15T09:00:20Z",
   "meta": {
     "source": "https://api-v2.pendle.finance/core/v2/limit-orders/book/42161",
     "market": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8"
@@ -35,25 +35,19 @@
       {
         "side": "long_yield (sell PT / buy YT)",
         "implied_apy": 0.07,
-        "size_py": 51425.833928979555,
+        "size_py": 51686.4270636111,
         "incentive_qualified_py": 0.0
       }
     ],
     "short_yield": [
       {
         "side": "short_yield (buy PT / sell YT)",
-        "implied_apy": 0.122,
-        "size_py": 25030.259622853944,
-        "incentive_qualified_py": 25030.259622853944
-      },
-      {
-        "side": "short_yield (buy PT / sell YT)",
         "implied_apy": 0.123,
-        "size_py": 9484.14218957846,
-        "incentive_qualified_py": 9484.14218957846
+        "size_py": 34514.40181243241,
+        "incentive_qualified_py": 34514.40181243241
       }
     ],
-    "long_yield_total_py": 973798.580916327,
+    "long_yield_total_py": 974059.1740509585,
     "short_yield_total_py": 34514.40181243241,
     "raw": {
       "longYieldEntries": [
@@ -79,20 +73,15 @@
         },
         {
           "impliedApy": 0.07,
-          "limitOrderSize": "51425833928979552430480",
+          "limitOrderSize": "51686427063611097202815",
           "incentiveQualifiedPySize": "0"
         }
       ],
       "shortYieldEntries": [
         {
-          "impliedApy": 0.122,
-          "limitOrderSize": "25030259622853945607709",
-          "incentiveQualifiedPySize": "25030259622853945607709"
-        },
-        {
           "impliedApy": 0.123,
-          "limitOrderSize": "9484142189578461118464",
-          "incentiveQualifiedPySize": "9484142189578461118464"
+          "limitOrderSize": "34514401812432406726173",
+          "incentiveQualifiedPySize": "34514401812432406726173"
         }
       ]
     }

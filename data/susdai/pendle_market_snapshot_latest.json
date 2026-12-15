@@ -1,6 +1,6 @@
 {
   "name": "pendle_market_snapshot",
-  "fetched_at_utc": "2026-12-15T00:19:23Z",
+  "fetched_at_utc": "2026-12-15T15:46:31Z",
   "meta": {
     "source": "https://api-v2.pendle.finance/core/v2/markets/all?isActive=true"
   },
@@ -28,27 +28,27 @@
         "42161-0x0b2b2b2076d95dda7817e785989fe353fe955ef9"
       ],
       "details": {
-        "liquidity": 2813307.6924575283,
-        "totalTvl": 25136425.59765632,
-        "tradingVolume": 105654.88953409059,
-        "underlyingApy": 0.07110190579616815,
-        "swapFeeApy": 0.0005497939391858608,
-        "pendleApy": 0.0025654095502281246,
-        "ytFloatingApy": -0.929063250723498,
-        "impliedApy": 0.11844117891405537,
+        "liquidity": 2811522.142418727,
+        "totalTvl": 25134234.036783274,
+        "tradingVolume": 28842.431626819245,
+        "underlyingApy": 0.07112473416958442,
+        "swapFeeApy": 0.0005388911802302054,
+        "pendleApy": 0.002463572182283864,
+        "ytFloatingApy": -0.9313637831724338,
+        "impliedApy": 0.11868580402693718,
         "feeRate": 0.003403451021693593,
         "yieldRange": {
           "min": 0.030000000000000002,
           "max": 0.12999999999999998
         },
-        "aggregatedApy": 0.11354101949271964,
-        "maxBoostedApy": 0.11738913381806182,
-        "totalPt": 2389606.86842196,
-        "totalSy": 420680.26378517464,
-        "totalSupply": 1271678.3726726372,
-        "totalActiveSupply": 1271678.3726726372,
-        "ytRoi": -0.40657663618859685,
-        "ptRoi": 0.02232189597793499
+        "aggregatedApy": 0.11370260393683326,
+        "maxBoostedApy": 0.11739796221025905,
+        "totalPt": 2391960.106836907,
+        "totalSy": 416881.65372177947,
+        "totalSupply": 1270774.1831241576,
+        "totalActiveSupply": 1270774.1831241576,
+        "ytRoi": -0.4076303861130396,
+        "ptRoi": 0.02216378062107105
       },
       "isNew": false,
       "isPrime": false,
@@ -66,11 +66,11 @@
         "categories": [
           {
             "label": "Protocol Yield",
-            "apy": 0.07110190579616815,
+            "apy": 0.07112473416958442,
             "items": [
               {
                 "id": "42161-0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
-                "apy": 0.07110190579616815,
+                "apy": 0.07112473416958442,
                 "tags": [
                   "INTEREST",
                   "AUTO"
@@ -85,11 +85,11 @@
         "categories": [
           {
             "label": "Underlying Yield",
-            "apy": 0.012038792860038701,
+            "apy": 0.011942084506270293,
             "items": [
               {
                 "id": "42161-0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
-                "apy": 0.012038792860038701,
+                "apy": 0.011942084506270293,
                 "tags": [
                   "INTEREST",
                   "AUTO"
@@ -100,11 +100,11 @@
           },
           {
             "label": "PT Fixed Yield",
-            "apy": 0.09838702139072861,
+            "apy": 0.09875805430762177,
             "items": [
               {
                 "id": "42161-0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
-                "apy": 0.09838702139072861,
+                "apy": 0.09875805430762177,
                 "tags": [
                   "FIXED_YIELD",
                   "AUTO"
@@ -114,11 +114,11 @@
           },
           {
             "label": "LP Rewards",
-            "apy": 0.003115203489413986,
+            "apy": 0.0030024633625140695,
             "items": [
               {
                 "id": "42161-0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
-                "apy": 0.0005497939391858608,
+                "apy": 0.0005388911802302054,
                 "tags": [
                   "SWAP_FEE",
                   "AUTO"
@@ -126,7 +126,7 @@
               },
               {
                 "id": "PENDLE",
-                "apy": 0.002565409550228125,
+                "apy": 0.002463572182283864,
                 "tags": [
                   "INCENTIVE",
                   "BOOSTABLE"
@@ -146,37 +146,37 @@
         }
       ],
       "limitOrderIncentive": {
-        "amountPerSec": 0.00013690254611872633,
-        "impliedApy": 0.11844117891405537,
-        "buyYtApr": 0.3883196068351618,
-        "sellPtApr": 0.008670946884169988,
-        "sellYtApr": 1,
-        "buyPtApr": 0.2520408017073461,
+        "amountPerSec": 0.00011099523372680834,
+        "impliedApy": 0.11868580402693718,
+        "buyYtApr": 0.3695736503603941,
+        "sellPtApr": 0.008193685097872097,
+        "sellYtApr": 0.9999999999999999,
+        "buyPtApr": 0.04593649721852768,
         "long": {
           "mode": "RELATIVE",
-          "amountPerSec": 5.443448201807071e-05,
-          "minApy": 0.11444117891405536,
-          "maxApy": 0.12244117891405537
+          "amountPerSec": 5.3794232157340525e-05,
+          "minApy": 0.11468580402693718,
+          "maxApy": 0.12268580402693718
         },
         "short": {
           "mode": "RELATIVE",
-          "amountPerSec": 8.246806410065562e-05,
-          "minApy": 0.11444117891405536,
-          "maxApy": 0.12244117891405537
+          "amountPerSec": 5.720100156946781e-05,
+          "minApy": 0.11468580402693718,
+          "maxApy": 0.12268580402693718
         }
       },
       "pendleEmission": {
-        "totalIncentive": 236.6182278351162,
+        "totalIncentive": 220.94948530048418,
         "tvlIncentive": 76.92307692307693,
         "feeIncentive": 76.89649101943357,
         "discretionaryIncentive": 0,
         "cobribingIncentive": 0,
-        "limitOrderIncentive": 82.79865989260568
+        "limitOrderIncentive": 67.12991735797368
       },
       "marketInfo": {
         "assetDescription": "<ul><li><strong>sUSDai</strong> is the savings token of USD.AI, a protocol that lends dollars to companies that run AI chips (GPUs) in data centres.</li><li>You stake USDai, USD.AI's dollar token, currently backed 1:1 by PayPal's PYUSD stablecoin.</li><li>The vault lends against GPU servers at up to 80% of their value.</li><li>USD.AI's investors include Bullish, a NYSE-listed digital asset exchange, and YZi Labs, an investor that managed over $10 billion in 2025. The CHIP Foundation, a Cayman Islands foundation company, runs the protocol.</li><li>Each loan is smaller than the value of its servers, so a fall in their price hits the borrower's share first. If a borrower defaults and the recovery is less than the loan, sUSDai takes the shortfall.</li></ul>",
         "conversionRate": {
-          "rate": 1.1325384786822856,
+          "rate": 1.1326770342736836,
           "fromUnit": "sUSDai",
           "toUnit": "USDai staked in USD.AI"
         },
@@ -199,30 +199,30 @@
       }
     },
     "market_data_endpoint": {
-      "timestamp": "2026-12-15T00:00:00.000Z",
+      "timestamp": "2026-12-15T15:00:00.000Z",
       "liquidity": {
-        "usd": 2813307.6924575283,
-        "acc": 2813865.945409289
+        "usd": 2811522.142418727,
+        "acc": 2812285.41227658
       },
       "tradingVolume": {
-        "usd": 105654.88953409059
+        "usd": 28842.431626819245
       },
       "totalTvl": {
-        "usd": 25136425.59765632
+        "usd": 25134234.036783274
       },
-      "underlyingInterestApy": 0.07110190579616815,
+      "underlyingInterestApy": 0.07112473416958442,
       "underlyingRewardApy": 0,
-      "underlyingApy": 0.07110190579616815,
-      "impliedApy": 0.11844117891153161,
-      "ytFloatingApy": -0.9290571653708191,
-      "swapFeeApy": 0.0005497939391858608,
+      "underlyingApy": 0.07112473416958442,
+      "impliedApy": 0.11868580402436124,
+      "ytFloatingApy": -0.9313577701921868,
+      "swapFeeApy": 0.0005388911802302054,
       "voterApy": 0,
-      "ptDiscount": 0.021835185385976064,
-      "pendleApy": 0.0025654095502281246,
+      "ptDiscount": 0.021683877416170172,
+      "pendleApy": 0.002463572182283864,
       "arbApy": 0,
       "lpRewardApy": 0,
-      "aggregatedApy": 0.11354101773808484,
-      "maxBoostedApy": 0.11738913206342703,
+      "aggregatedApy": 0.11370260217426272,
+      "maxBoostedApy": 0.1173979604476885,
       "estimatedDailyPoolRewards": [
         {
           "asset": {
@@ -233,39 +233,39 @@
             "decimals": 18,
             "accentColor": null,
             "price": {
-              "usd": 0.89629967
+              "usd": 0.86502588
             },
-            "priceUpdatedAt": "2026-12-15T00:19:15.028Z",
+            "priceUpdatedAt": "2026-12-15T15:46:15.028Z",
             "name": "PENDLE"
           },
           "amount": 21.974223991787138
         }
       ],
-      "totalPt": 2389606.86842196,
-      "totalSy": 420680.26378517464,
-      "totalLp": 1271678.3726726372,
-      "totalActiveSupply": 1271678.3726726372,
-      "assetPriceUsd": 0.999801606415305
+      "totalPt": 2391960.106836907,
+      "totalSy": 416881.65372177947,
+      "totalLp": 1270774.1831241576,
+      "totalActiveSupply": 1270774.1831241576,
+      "assetPriceUsd": 0.9997285944539906
     },
     "market_data_endpoint_error": null,
     "swapping_prices": {
       "underlyingToken": "0x0b2b2b2076d95dda7817e785989fe353fe955ef9",
-      "underlyingTokenToPtRate": 1.1569619717916515,
-      "ptToUnderlyingTokenRate": 0.8631140089370274,
-      "underlyingTokenToYtRate": 50.35373445696947,
-      "ytToUnderlyingTokenRate": 0.018700257367828398,
-      "impliedApy": 0.11844109839907607
+      "underlyingTokenToPtRate": 1.1569656913735789,
+      "ptToUnderlyingTokenRate": 0.8631471068635765,
+      "underlyingTokenToYtRate": 50.7139880622896,
+      "ytToUnderlyingTokenRate": 0.01856944976000442,
+      "impliedApy": 0.11868572260891505
     },
     "prices_usd": {
-      "42161-0x0b2b2b2076d95dda7817e785989fe353fe955ef9": 1.1323042499850504,
-      "42161-0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce": 0.9779627506937352
+      "42161-0x0b2b2b2076d95dda7817e785989fe353fe955ef9": 1.1324105806060203,
+      "42161-0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce": 0.9780862203408619
     },
-    "implied_apy": 0.11844117891405537,
-    "underlying_apy_spot": 0.07110190579616815,
-    "liquidity_usd": 2813307.6924575283,
-    "total_tvl_usd": 25136425.59765632,
-    "total_sy": 420680.26378517464,
-    "total_pt": 2389606.86842196,
+    "implied_apy": 0.11868580402693718,
+    "underlying_apy_spot": 0.07112473416958442,
+    "liquidity_usd": 2811522.142418727,
+    "total_tvl_usd": 25134234.036783274,
+    "total_sy": 416881.65372177947,
+    "total_pt": 2391960.106836907,
     "yield_range": {
       "min": 0.030000000000000002,
       "max": 0.12999999999999998
@@ -279,10 +279,10 @@
         "value": 12
       }
     ],
-    "pt_to_underlying": 0.8631140089370274,
-    "underlying_to_pt": 1.1569619717916515,
-    "pt_usd": 0.9779627506937352,
-    "susdai_usd": 1.1323042499850504,
-    "days_to_maturity": 71.98653252571759
+    "pt_to_underlying": 0.8631471068635765,
+    "underlying_to_pt": 1.1569656913735789,
+    "pt_usd": 0.9780862203408619,
+    "susdai_usd": 1.1324105806060203,
+    "days_to_maturity": 71.34269054582175
   }
 }

@@ -1,7 +1,7 @@
 """Position memo helpers: returns bridge, stress register, capacity ladder.
 
 Use after a market has cleared (or been explicitly rejected for contrast) in
-`02_underwriting.ipynb`. Keeps the memo notebook thin.
+`01b_qualifying.ipynb`. Keeps the memo notebooks thin.
 """
 
 from __future__ import annotations
@@ -12,7 +12,6 @@ import pandas as pd
 
 from underwriting_lib import (
     PASS_MAX_BOOK_SHARE,
-    PASS_MAX_POOL_SHARE,
     TBILL_APY,
     UnderwriteResult,
 )
@@ -33,11 +32,19 @@ def returns_bridge(result: UnderwriteResult, *, tbill_apy: float = TBILL_APY) ->
     underlying = float(s.get("underlying_apy") or 0)
     gap = float(s.get("gap") or 0)
     days = float(s.get("days_to_maturity") or 0)
-    eff = float(row["effective_apy"]) if row is not None and row.get("effective_apy") is not None else None
+    # Prefer cash fill Net APR; SDK effectiveApy is a cross-check only.
+    cash = None
+    if row is not None and row.get("fixed_apy_formula") is not None:
+        cash = float(row["fixed_apy_formula"])
+    elif row is not None and row.get("pt_out") is not None and size and days > 0:
+        pt_out = float(row["pt_out"])
+        if pt_out > 0:
+            cash = (pt_out / float(size)) ** (365.0 / days) - 1.0
+    sdk_eff = float(row["effective_apy"]) if row is not None and row.get("effective_apy") is not None else None
     entry_impact = float(row["price_impact"]) if row is not None and row.get("price_impact") is not None else None
     entry_fee = float(row["fee_usd"]) if row is not None and row.get("fee_usd") is not None else None
 
-    # Hold-to-maturity path: PT converges to par in underlying terms; entry drag is in effectiveApy.
+    # Hold-to-maturity: PT → par; entry fees/impact already in worse PT_out → cash Net APR.
     # Early-exit path: add exit impact at the same size if we have a USDC/underlying quote.
     exit_quotes = result.exit_path.get("exit_quotes")
     exit_impact = None
@@ -52,15 +59,15 @@ def returns_bridge(result: UnderwriteResult, *, tbill_apy: float = TBILL_APY) ->
             exit_impact = float(eh.iloc[0]["price_impact"])
             exit_token = eh.iloc[0].get("exit_token")
 
-    # Rough net if forced to exit now: effective entry APY is hold-to-mat; early exit
+    # Rough net if forced to exit now: cash Net APR is hold-to-mat; early exit
     # burns exit impact amortized over remaining tenor (order-of-magnitude, not accounting).
     early_exit_drag = None
     if exit_impact is not None and days > 0:
         early_exit_drag = abs(exit_impact) * (365.0 / days)
 
-    net_hold = eff
-    net_vs_tbill = (eff - tbill_apy) if eff is not None else None
-    net_vs_underlying = (eff - underlying) if eff is not None else None
+    net_hold = cash
+    net_vs_tbill = (cash - tbill_apy) if cash is not None else None
+    net_vs_underlying = (cash - underlying) if cash is not None else None
 
     rows = [
         {"component": "underlying_spot_apy", "value": underlying, "note": "Issuer yield if you just held the YB stable"},
@@ -79,7 +86,12 @@ def returns_bridge(result: UnderwriteResult, *, tbill_apy: float = TBILL_APY) ->
         {
             "component": "expected_apr_hold_to_maturity",
             "value": net_hold,
-            "note": "Pendle effectiveApy after entry costs (primary return number)",
+            "note": "Cash Net APR: (PT_out/USDC_in)^(365/d)-1",
+        },
+        {
+            "component": "pendle_effective_apy_sdk",
+            "value": sdk_eff,
+            "note": "Convert effectiveApy — cross-check only; may disagree with cash Net APR",
         },
         {
             "component": "vs_tbill",
@@ -212,7 +224,6 @@ def capacity_ladder(
     """How much capital the trade can run and what binds first."""
     s = result.snapshot
     liq = float(s.get("pool_liquidity_usd") or 0)
-    pool_cap = liq * PASS_MAX_POOL_SHARE if liq else None
     book = book_nav_usd
     book_cap = book * PASS_MAX_BOOK_SHARE if book else None
 
@@ -244,7 +255,6 @@ def capacity_ladder(
             and abs(float(exit_row["price_impact"])) <= 0.01
             and exit_row.get("exit_token") == "USDC"
         )
-        pool_ok = pool_cap is not None and size <= pool_cap
         book_ok = book_cap is None or size <= book_cap
 
         binders = []
@@ -252,8 +262,6 @@ def capacity_ladder(
             binders.append("entry impact/quote")
         if not exit_ok:
             binders.append("exit impact/USDC route")
-        if not pool_ok:
-            binders.append(f"pool cap ({PASS_MAX_POOL_SHARE:.0%} of liq)")
         if book is not None and not book_ok:
             binders.append(f"book cap ({PASS_MAX_BOOK_SHARE:.0%} of book)")
 
@@ -262,15 +270,28 @@ def capacity_ladder(
                 "size_usd": size,
                 "entry_ok_<1pct": entry_ok,
                 "entry_impact": None if entry is None or not entry.get("ok") else float(entry["price_impact"]),
-                "effective_apy": None if entry is None or not entry.get("ok") else float(entry["effective_apy"]),
+                "net_apr": (
+                    None
+                    if entry is None or not entry.get("ok")
+                    else float(
+                        entry["fixed_apy_formula"]
+                        if entry.get("fixed_apy_formula") is not None
+                        else entry["effective_apy"]
+                    )
+                    if (
+                        entry.get("fixed_apy_formula") is not None
+                        or entry.get("effective_apy") is not None
+                    )
+                    else None
+                ),
                 "exit_ok_usdc_<1pct": exit_ok,
                 "exit_impact": None
                 if exit_row is None or not exit_row.get("ok")
                 else float(exit_row["price_impact"]),
                 "exit_token": None if exit_row is None else exit_row.get("exit_token"),
-                "within_pool_cap": pool_ok,
+                "pool_share": (size / liq) if liq else None,
                 "within_book_cap": book_ok if book is not None else None,
-                "runnable": entry_ok and exit_ok and pool_ok and book_ok,
+                "runnable": entry_ok and exit_ok and book_ok,
                 "binds": ", ".join(binders) if binders else "none",
             }
         )
@@ -283,7 +304,6 @@ def capacity_ladder(
 
     meta = {
         "pool_liquidity_usd": liq,
-        "pool_capacity_usd": pool_cap,
         "book_nav_usd": book,
         "book_capacity_usd": book_cap,
         "recommended_size_usd": result.recommended_size_usd,
@@ -292,8 +312,6 @@ def capacity_ladder(
     }
     # Infer primary limit
     limits = []
-    if pool_cap is not None:
-        limits.append(("pool_20pct", pool_cap))
     if book_cap is not None:
         limits.append(("book_25pct", book_cap))
     if max_runnable is not None:
@@ -315,7 +333,7 @@ def memo_summary(result: UnderwriteResult, capacity_meta: dict[str, Any]) -> dic
         "expected_apr_net": hold_v,
         "recommended_size_usd": result.recommended_size_usd,
         "capacity_limit": capacity_meta.get("limiting_factor"),
-        "pool_capacity_usd": capacity_meta.get("pool_capacity_usd"),
+        "pool_liquidity_usd": capacity_meta.get("pool_liquidity_usd"),
         "max_runnable_quoted_usd": capacity_meta.get("max_runnable_quoted_usd"),
         "key_risk": result.key_risk,
     }

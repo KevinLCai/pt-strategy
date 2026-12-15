@@ -1,17 +1,17 @@
 {
   "name": "onchain",
-  "fetched_at_utc": "2026-12-15T00:19:35Z",
+  "fetched_at_utc": "2026-12-15T08:55:17Z",
   "meta": {
     "source": "arbitrum eth_call"
   },
   "data": {
-    "susdai_total_supply": 119497896.18116601,
+    "susdai_total_supply": 119497900.5938832,
     "susdai_decimals": 18,
-    "total_assets_usdai": 417259177.7532792,
-    "nav_per_share": 1.132538996848653,
-    "sy_susdai_balance": 24199258.462658253,
-    "pendle_share_of_supply": 0.20250782010396834,
-    "idle_usdai_in_vault": 77983890.18324092,
+    "total_assets_usdai": 417287582.90989256,
+    "nav_per_share": 1.1326160815214013,
+    "sy_susdai_balance": 24195526.090445668,
+    "pendle_share_of_supply": 0.20247657883693546,
+    "idle_usdai_in_vault": 77983895.18110792,
     "pt_total_supply": 25215563.408480544,
     "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
     "erc7540": {
@@ -20,7 +20,7 @@
         "pendingRedeemRequest(0,0x0)=0.0",
         "claimableRedeemRequest(0,0x0)=0.0",
         "pendingDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)",
-        "claimableDepositRequest: not readable (429 Client Error: Too Many Requests for url: https://1rpc.io/arb)"
+        "claimableDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)"
       ],
       "views": {
         "pendingRedeemRequest": 0.0,
