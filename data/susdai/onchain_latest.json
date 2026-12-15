@@ -1,26 +1,26 @@
 {
   "name": "onchain",
-  "fetched_at_utc": "2026-12-15T08:55:17Z",
+  "fetched_at_utc": "2026-12-15T16:36:27Z",
   "meta": {
     "source": "arbitrum eth_call"
   },
   "data": {
-    "susdai_total_supply": 119497900.5938832,
+    "susdai_total_supply": 119883745.87366569,
     "susdai_decimals": 18,
-    "total_assets_usdai": 417287582.90989256,
-    "nav_per_share": 1.1326160815214013,
-    "sy_susdai_balance": 24195526.090445668,
-    "pendle_share_of_supply": 0.20247657883693546,
-    "idle_usdai_in_vault": 77983895.18110792,
-    "pt_total_supply": 25215563.408480544,
+    "total_assets_usdai": 418022471.34136546,
+    "nav_per_share": 1.1326850102144985,
+    "sy_susdai_balance": 24195510.69980971,
+    "pendle_share_of_supply": 0.20182478052785494,
+    "idle_usdai_in_vault": 78693380.31449491,
+    "pt_total_supply": 25215637.987112626,
     "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
     "erc7540": {
       "readable": true,
       "notes": [
         "pendingRedeemRequest(0,0x0)=0.0",
         "claimableRedeemRequest(0,0x0)=0.0",
-        "pendingDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)",
-        "claimableDepositRequest: not readable (empty result from https://1rpc.io/arb: {'jsonrpc': '2.0', 'id': 1, 'error': {'co)"
+        "pendingDepositRequest: not readable (403 Client Error: Forbidden for url: https://1rpc.io/arb)",
+        "claimableDepositRequest: not readable ({'code': 3, 'message': 'execution reverted', 'data': '0x'})"
       ],
       "views": {
         "pendingRedeemRequest": 0.0,

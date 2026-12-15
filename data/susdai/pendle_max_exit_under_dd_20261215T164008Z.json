@@ -1,0 +1,122 @@
+{
+  "name": "pendle_max_exit_under_dd",
+  "fetched_at_utc": "2026-12-15T16:40:08Z",
+  "meta": {
+    "source": "pendle convert binary search exit DD\u22645%"
+  },
+  "data": {
+    "max_drawdown": 0.05,
+    "best": {
+      "size_usd": 387475,
+      "ok": true,
+      "usdc_out": 384522.891275,
+      "drawdown": 0.007618836634621595,
+      "price_impact_bp": -78.13539245684812,
+      "error": null
+    },
+    "tried": [
+      {
+        "size_usd": 1012500,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 518749,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 271874,
+        "ok": true,
+        "usdc_out": 270589.651866,
+        "drawdown": 0.004724056489403328,
+        "price_impact_bp": -49.19163385044612,
+        "error": null
+      },
+      {
+        "size_usd": 395311,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 333592,
+        "ok": true,
+        "usdc_out": 331577.232763,
+        "drawdown": 0.006039614969783447,
+        "price_impact_bp": -62.344842251042074,
+        "error": null
+      },
+      {
+        "size_usd": 364451,
+        "ok": true,
+        "usdc_out": 361945.43533,
+        "drawdown": 0.00687490134476243,
+        "price_impact_bp": -70.69606839398021,
+        "error": null
+      },
+      {
+        "size_usd": 379881,
+        "ok": true,
+        "usdc_out": 377085.30498,
+        "drawdown": 0.007359396811106644,
+        "price_impact_bp": -75.5400731878666,
+        "error": null
+      },
+      {
+        "size_usd": 387596,
+        "ok": false,
+        "error": "request failed"
+      },
+      {
+        "size_usd": 383738,
+        "ok": true,
+        "usdc_out": 380864.094407,
+        "drawdown": 0.007489238993792613,
+        "price_impact_bp": -76.8396703157693,
+        "error": null
+      },
+      {
+        "size_usd": 385667,
+        "ok": true,
+        "usdc_out": 382753.031062,
+        "drawdown": 0.007555660551719412,
+        "price_impact_bp": -77.50375557766473,
+        "error": null
+      },
+      {
+        "size_usd": 386631,
+        "ok": true,
+        "usdc_out": 383696.767145,
+        "drawdown": 0.007589233287035979,
+        "price_impact_bp": -77.83941706199377,
+        "error": null
+      },
+      {
+        "size_usd": 387113,
+        "ok": true,
+        "usdc_out": 384168.573882,
+        "drawdown": 0.007606115315166417,
+        "price_impact_bp": -78.00820422119509,
+        "error": null
+      },
+      {
+        "size_usd": 387354,
+        "ok": true,
+        "usdc_out": 384404.462144,
+        "drawdown": 0.007614579573206992,
+        "price_impact_bp": -78.09283019494683,
+        "error": null
+      },
+      {
+        "size_usd": 387475,
+        "ok": true,
+        "usdc_out": 384522.891275,
+        "drawdown": 0.007618836634621595,
+        "price_impact_bp": -78.13539245684812,
+        "error": null
+      }
+    ],
+    "pt_usd": 0.9780713941704869,
+    "note": "Drawdown = 1 \u2212 (USDC out / size), vs marking size at the PT USD used for sizing. Binding limit is often AMM liquidity (convert fails) before 5% impact."
+  }
+}

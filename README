@@ -7,9 +7,9 @@ Pendle PT risk premium strategy.
 | `analysis/01a_live_pt_universe.ipynb` | Live Pendle YB-stablecoin screen |
 | `analysis/01b_qualifying.ipynb` | Two-tier qualify / reject underwriting |
 | `analysis/03_susdai_return.ipynb` | Memo §3 Return — net APR / implied / entry & maturity exit slippage |
-| `analysis/04_risk_management.ipynb` | Risk management — credit, secondary liquidity, smart contract |
+| `analysis/04_risk_management.ipynb` | Risk management — credit, liquidity rules, smart contract (live capacity → 05) |
 | `analysis/04_susdai_credit.ipynb` | sUSDai / USD.AI credit assessment (outline) |
-| `analysis/05_susdai_capacity.ipynb` | Memo §5 Capacity — size vs PT float, ask depth, holder concentration |
+| `analysis/05_susdai_capacity.ipynb` | Memo §5 Capacity — float share, ask depth, LOB, exit ladders, holders |
 | `analysis/06a_incentive_premium.ipynb` | Stats — do incentive/points programmes create a PT premium? |
 | `analysis/06b_susdai_history.ipynb` | Backtest — PT-sUSDai history, RA entry, MDD / RoC / APR |
 | `notebooks/03_susdai_trade.ipynb` | Fuller trade memo draft (put-on / returns / stress / capacity) |

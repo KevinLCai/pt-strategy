@@ -1,0 +1,100 @@
+{
+  "name": "pendle_order_book",
+  "fetched_at_utc": "2026-12-15T16:44:41Z",
+  "meta": {
+    "source": "https://api-v2.pendle.finance/core/v2/limit-orders/book/42161",
+    "market": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8"
+  },
+  "data": {
+    "precision_decimal": 1,
+    "long_yield": [
+      {
+        "side": "long_yield (sell PT / buy YT)",
+        "implied_apy": 0.115,
+        "size_py": 181766.1260053799,
+        "incentive_qualified_py": 181766.1260053799
+      },
+      {
+        "side": "long_yield (sell PT / buy YT)",
+        "implied_apy": 0.114,
+        "size_py": 692714.7945621391,
+        "incentive_qualified_py": 0.0
+      },
+      {
+        "side": "long_yield (sell PT / buy YT)",
+        "implied_apy": 0.091,
+        "size_py": 36356.413242255854,
+        "incentive_qualified_py": 0.0
+      },
+      {
+        "side": "long_yield (sell PT / buy YT)",
+        "implied_apy": 0.085,
+        "size_py": 11535.413177572531,
+        "incentive_qualified_py": 0.0
+      },
+      {
+        "side": "long_yield (sell PT / buy YT)",
+        "implied_apy": 0.07,
+        "size_py": 51922.13602055622,
+        "incentive_qualified_py": 0.0
+      }
+    ],
+    "short_yield": [
+      {
+        "side": "short_yield (buy PT / sell YT)",
+        "implied_apy": 0.12,
+        "size_py": 8918.134105388177,
+        "incentive_qualified_py": 8918.134105388177
+      },
+      {
+        "side": "short_yield (buy PT / sell YT)",
+        "implied_apy": 0.123,
+        "size_py": 34514.40181243241,
+        "incentive_qualified_py": 34514.40181243241
+      }
+    ],
+    "long_yield_total_py": 974294.8830079036,
+    "short_yield_total_py": 43432.53591782058,
+    "raw": {
+      "longYieldEntries": [
+        {
+          "impliedApy": 0.115,
+          "limitOrderSize": "181766126005379873922871",
+          "incentiveQualifiedPySize": "181766126005379873922871"
+        },
+        {
+          "impliedApy": 0.114,
+          "limitOrderSize": "692714794562138998973898",
+          "incentiveQualifiedPySize": "0"
+        },
+        {
+          "impliedApy": 0.091,
+          "limitOrderSize": "36356413242255852143165",
+          "incentiveQualifiedPySize": "0"
+        },
+        {
+          "impliedApy": 0.085,
+          "limitOrderSize": "11535413177572531527418",
+          "incentiveQualifiedPySize": "0"
+        },
+        {
+          "impliedApy": 0.07,
+          "limitOrderSize": "51922136020556226719296",
+          "incentiveQualifiedPySize": "0"
+        }
+      ],
+      "shortYieldEntries": [
+        {
+          "impliedApy": 0.12,
+          "limitOrderSize": "8918134105388177337613",
+          "incentiveQualifiedPySize": "8918134105388177337613"
+        },
+        {
+          "impliedApy": 0.123,
+          "limitOrderSize": "34514401812432406726173",
+          "incentiveQualifiedPySize": "34514401812432406726173"
+        }
+      ]
+    }
+  }
+}

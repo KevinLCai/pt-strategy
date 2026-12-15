@@ -1,0 +1,244 @@
+{
+  "name": "pt_top_holders",
+  "fetched_at_utc": "2026-12-15T16:42:17Z",
+  "meta": {
+    "source": "arbiscan tokenholders + eth_call balanceOf (0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce)",
+    "top_n": 25
+  },
+  "data": {
+    "pt": "0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce",
+    "market": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
+    "total_supply_pt": 25215637.987112626,
+    "n_listed": 25,
+    "top5_share_pct": 43.86118299288947,
+    "top10_share_pct": 55.89064778569804,
+    "holders": [
+      {
+        "rank": 1,
+        "address": "0xf6b5f92367b49ece26144e0b5664b32b49f26627",
+        "label": "",
+        "balance_pt": 3016503.3989,
+        "share_pct_arbiscan": 11.9628,
+        "share_pct_of_supply": 11.962827989665113,
+        "balance_pt_onchain": 3016503.398894938
+      },
+      {
+        "rank": 2,
+        "address": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
+        "label": "Pendle market (AMM inventory)",
+        "balance_pt": 2391960.1132,
+        "share_pct_arbiscan": 9.486,
+        "share_pct_of_supply": 9.486018614296682,
+        "balance_pt_onchain": 2391960.113171169
+      },
+      {
+        "rank": 3,
+        "address": "0xfe256a5550e65dc28cbec10a81a1759ff9ecc9f6",
+        "label": "",
+        "balance_pt": 2071610.7371,
+        "share_pct_arbiscan": 8.2156,
+        "share_pct_of_supply": 8.215579309014176,
+        "balance_pt_onchain": 2071610.7371051435
+      },
+      {
+        "rank": 4,
+        "address": "0xa3548280cf7fd7be4fa1508f15ff125a862bd805",
+        "label": "",
+        "balance_pt": 1948715.6517,
+        "share_pct_arbiscan": 7.7282,
+        "share_pct_of_supply": 7.728202842414262,
+        "balance_pt_onchain": 1948715.6516529287
+      },
+      {
+        "rank": 5,
+        "address": "0x4a61433ef785a05da448b0935f316870767b75ab",
+        "label": "",
+        "balance_pt": 1631087.2195,
+        "share_pct_arbiscan": 6.4686,
+        "share_pct_of_supply": 6.468554237499234,
+        "balance_pt_onchain": 1631087.2195278404
+      },
+      {
+        "rank": 6,
+        "address": "0xd7b1c72dd8eb28bd17fa4ca1823ee50f095deed1",
+        "label": "",
+        "balance_pt": 720228.3726,
+        "share_pct_arbiscan": 2.8563,
+        "share_pct_of_supply": 2.856276620845546,
+        "balance_pt_onchain": 720228.3726229464
+      },
+      {
+        "rank": 7,
+        "address": "0x311853eb5310a4f61215ba48a520f95bb35348c8",
+        "label": "",
+        "balance_pt": 692714.7946,
+        "share_pct_arbiscan": 2.7472,
+        "share_pct_of_supply": 2.7471634662433537,
+        "balance_pt_onchain": 692714.7945621391
+      },
+      {
+        "rank": 8,
+        "address": "0x08fc74f337c5287a67c38169ee95c3a6ae6aa7d4",
+        "label": "",
+        "balance_pt": 583579.0043,
+        "share_pct_arbiscan": 2.3144,
+        "share_pct_of_supply": 2.3143535158763746,
+        "balance_pt_onchain": 583579.0043053998
+      },
+      {
+        "rank": 9,
+        "address": "0x548b3100036f4772efdabb455a15f196adcfbc57",
+        "label": "",
+        "balance_pt": 518795.4475,
+        "share_pct_arbiscan": 2.0574,
+        "share_pct_of_supply": 2.0574353412638504,
+        "balance_pt_onchain": 518795.44747200777
+      },
+      {
+        "rank": 10,
+        "address": "0xc42973b5496d6767ccfadd8612a3a12d4843a912",
+        "label": "",
+        "balance_pt": 517988.675,
+        "share_pct_arbiscan": 2.0542,
+        "share_pct_of_supply": 2.054235848579445,
+        "balance_pt_onchain": 517988.67497928406
+      },
+      {
+        "rank": 11,
+        "address": "0xe106167d35b7d5745b790828787d7452eaaf906a",
+        "label": "",
+        "balance_pt": 393127.3323,
+        "share_pct_arbiscan": 1.5591,
+        "share_pct_of_supply": 1.5590616130737047,
+        "balance_pt_onchain": 393127.332348704
+      },
+      {
+        "rank": 12,
+        "address": "0x0c944ef7ba8f75da6ae4499c5d1754fbc8bd5133",
+        "label": "",
+        "balance_pt": 387128.4591,
+        "share_pct_arbiscan": 1.5353,
+        "share_pct_of_supply": 1.535271323700655,
+        "balance_pt_onchain": 387128.45910430927
+      },
+      {
+        "rank": 13,
+        "address": "0x3dab3d64af2ce47b3609739969dbfd8e93ce1d91",
+        "label": "",
+        "balance_pt": 369970.2079,
+        "share_pct_arbiscan": 1.4672,
+        "share_pct_of_supply": 1.4672252517609352,
+        "balance_pt_onchain": 369970.2079395393
+      },
+      {
+        "rank": 14,
+        "address": "0x4cc6e2c37c0f955286e68563af3be642dfd7f88e",
+        "label": "",
+        "balance_pt": 346435.7629,
+        "share_pct_arbiscan": 1.3739,
+        "share_pct_of_supply": 1.373892514746787,
+        "balance_pt_onchain": 346435.7628505878
+      },
+      {
+        "rank": 15,
+        "address": "0x484693915abe4c4fddf35443eb42c76c1ff9e367",
+        "label": "",
+        "balance_pt": 338917.0648,
+        "share_pct_arbiscan": 1.3441,
+        "share_pct_of_supply": 1.3440749147525415,
+        "balance_pt_onchain": 338917.0647795935
+      },
+      {
+        "rank": 16,
+        "address": "0x8dee8780383cc4b426ba398b82df636c4ad55a34",
+        "label": "",
+        "balance_pt": 332559.8092,
+        "share_pct_arbiscan": 1.3189,
+        "share_pct_of_supply": 1.318863355266099,
+        "balance_pt_onchain": 332559.80920858664
+      },
+      {
+        "rank": 17,
+        "address": "0x923ed3d633bc2418ed0604e962a272b0860e553e",
+        "label": "",
+        "balance_pt": 315296.682,
+        "share_pct_arbiscan": 1.2504,
+        "share_pct_of_supply": 1.25040136679649,
+        "balance_pt_onchain": 315296.6820373112
+      },
+      {
+        "rank": 18,
+        "address": "0x6ad94395afa6cff02c5a81f23d1772b47e59f65b",
+        "label": "",
+        "balance_pt": 305825.537,
+        "share_pct_arbiscan": 1.2128,
+        "share_pct_of_supply": 1.212840766240127,
+        "balance_pt_onchain": 305825.53697523335
+      },
+      {
+        "rank": 19,
+        "address": "0x01129dad41cbe90f1fb18650ed9c0db3b43f4013",
+        "label": "",
+        "balance_pt": 301741.8253,
+        "share_pct_arbiscan": 1.1966,
+        "share_pct_of_supply": 1.1966456110725054,
+        "balance_pt_onchain": 301741.8252767147
+      },
+      {
+        "rank": 20,
+        "address": "0x7f2e54d53258dc45b8581f11f924075146608d19",
+        "label": "",
+        "balance_pt": 285710.816,
+        "share_pct_arbiscan": 1.1331,
+        "share_pct_of_supply": 1.133069946983071,
+        "balance_pt_onchain": 285710.81597202015
+      },
+      {
+        "rank": 21,
+        "address": "0xd1d48ca1a09cb9a500c69041c63cc409be245de7",
+        "label": "",
+        "balance_pt": 234493.5316,
+        "share_pct_arbiscan": 0.93,
+        "share_pct_of_supply": 0.929952800221215,
+        "balance_pt_onchain": 234493.53155479828
+      },
+      {
+        "rank": 22,
+        "address": "0x4bde76720ae8415491144745b10f2db91e3d520a",
+        "label": "",
+        "balance_pt": 229415.5272,
+        "share_pct_arbiscan": 0.9098,
+        "share_pct_of_supply": 0.9098144863421467,
+        "balance_pt_onchain": 229415.52723034396
+      },
+      {
+        "rank": 23,
+        "address": "0x602c21c9abc4097061c74fe1a2b2943bf12efe47",
+        "label": "",
+        "balance_pt": 215217.5915,
+        "share_pct_arbiscan": 0.8535,
+        "share_pct_of_supply": 0.8535084127459475,
+        "balance_pt_onchain": 215217.59154756914
+      },
+      {
+        "rank": 24,
+        "address": "0xf23881837650a421316b78ae9ce04b67f45bbaec",
+        "label": "",
+        "balance_pt": 214720.5228,
+        "share_pct_arbiscan": 0.8515,
+        "share_pct_of_supply": 0.8515371411036973,
+        "balance_pt_onchain": 214720.52282651674
+      },
+      {
+        "rank": 25,
+        "address": "0x829ba304c0a0835b51ecc1dd8138610c7382321a",
+        "label": "",
+        "balance_pt": 211729.8999,
+        "share_pct_arbiscan": 0.8397,
+        "share_pct_of_supply": 0.8396769496382674,
+        "balance_pt_onchain": 211729.8998820155
+      }
+    ],
+    "note": "Ranked PT ERC-20 balances. Pendle market address is AMM inventory, not an EOA whale. Arbiscan table can lag slightly vs on-chain verify."
+  }
+}

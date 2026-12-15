@@ -1,0 +1,65 @@
+{
+  "name": "maturity_exit_quotes",
+  "fetched_at_utc": "2026-12-15T16:41:29Z",
+  "meta": {
+    "source": "kyber+odos maturity exits"
+  },
+  "data": [
+    {
+      "size_usd": 100000,
+      "susdai_in": 88309.19811966586,
+      "kyber_ok": true,
+      "kyber_usdc_out": 99886.303793,
+      "kyber_cost": -0.00024668977843445017,
+      "kyber_error": null,
+      "odos_ok": false,
+      "odos_usdc_out": null,
+      "odos_price_impact_pct": null,
+      "odos_error": "odos 530: {\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/\",\"title\":\"Error 1033: Cloudflare Tunnel error\",\"status\":530,\"detail\":\"The host is configured as a Cloudflare Tunnel, but Cloudflare is currently unable to reach it.\",\"instance\":\"a6",
+      "best_usdc_out": 99886.303793,
+      "best_cost_vs_size": -0.001136962070000025
+    },
+    {
+      "size_usd": 250000,
+      "susdai_in": 220772.99529916464,
+      "kyber_ok": true,
+      "kyber_usdc_out": 249704.465887,
+      "kyber_cost": -7.995425650741961e-05,
+      "kyber_error": null,
+      "odos_ok": false,
+      "odos_usdc_out": null,
+      "odos_price_impact_pct": null,
+      "odos_error": "odos 530: {\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/\",\"title\":\"Error 1033: Cloudflare Tunnel error\",\"status\":530,\"detail\":\"The host is configured as a Cloudflare Tunnel, but Cloudflare is currently unable to reach it.\",\"instance\":\"a6",
+      "best_usdc_out": 249704.465887,
+      "best_cost_vs_size": -0.0011821364520000488
+    },
+    {
+      "size_usd": 500000,
+      "susdai_in": 441545.9905983293,
+      "kyber_ok": true,
+      "kyber_usdc_out": 499376.85167,
+      "kyber_cost": -0.00023596233646228093,
+      "kyber_error": null,
+      "odos_ok": false,
+      "odos_usdc_out": null,
+      "odos_price_impact_pct": null,
+      "odos_error": "odos 530: {\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/\",\"title\":\"Error 1033: Cloudflare Tunnel error\",\"status\":530,\"detail\":\"The host is configured as a Cloudflare Tunnel, but Cloudflare is currently unable to reach it.\",\"instance\":\"a6",
+      "best_usdc_out": 499376.85167,
+      "best_cost_vs_size": -0.0012462966599999792
+    },
+    {
+      "size_usd": 1000000,
+      "susdai_in": 883091.9811966586,
+      "kyber_ok": true,
+      "kyber_usdc_out": 998629.849936,
+      "kyber_cost": -0.000480085609547265,
+      "kyber_error": null,
+      "odos_ok": false,
+      "odos_usdc_out": null,
+      "odos_price_impact_pct": null,
+      "odos_error": "odos 530: {\"type\":\"https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1033/\",\"title\":\"Error 1033: Cloudflare Tunnel error\",\"status\":530,\"detail\":\"The host is configured as a Cloudflare Tunnel, but Cloudflare is currently unable to reach it.\",\"instance\":\"a6",
+      "best_usdc_out": 998629.849936,
+      "best_cost_vs_size": -0.0013701500640000974
+    }
+  ]
+}
