@@ -1,0 +1,109 @@
+{
+  "name": "pt_top_holders",
+  "fetched_at_utc": "2026-12-15T00:15:58Z",
+  "meta": {
+    "source": "arbiscan tokenholders + eth_call balanceOf (0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce)",
+    "top_n": 10
+  },
+  "data": {
+    "pt": "0xe9d07c2a3588b9a25edd55664be44ecfe5f92fce",
+    "market": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
+    "total_supply_pt": 25215563.408480544,
+    "n_listed": 10,
+    "top5_share_pct": 43.85198023462838,
+    "top10_share_pct": 55.881480606298084,
+    "holders": [
+      {
+        "rank": 1,
+        "address": "0xf6b5f92367b49ece26144e0b5664b32b49f26627",
+        "label": "",
+        "balance_pt": 1.0,
+        "share_pct_arbiscan": 11.9629,
+        "share_pct_of_supply": 11.962863371438381,
+        "balance_pt_onchain": 3016503.398894938
+      },
+      {
+        "rank": 2,
+        "address": "0xf86119a39f8654f38acbbd5488bd83f3f51983c8",
+        "label": "Pendle market (AMM inventory)",
+        "balance_pt": 2.0,
+        "share_pct_arbiscan": 9.4767,
+        "share_pct_of_supply": 9.47671418657473,
+        "balance_pt_onchain": 2389606.874756222
+      },
+      {
+        "rank": 3,
+        "address": "0xfe256a5550e65dc28cbec10a81a1759ff9ecc9f6",
+        "label": "",
+        "balance_pt": 3.0,
+        "share_pct_arbiscan": 8.2156,
+        "share_pct_of_supply": 8.215603607763986,
+        "balance_pt_onchain": 2071610.7371051435
+      },
+      {
+        "rank": 4,
+        "address": "0xa3548280cf7fd7be4fa1508f15ff125a862bd805",
+        "label": "",
+        "balance_pt": 4.0,
+        "share_pct_arbiscan": 7.7282,
+        "share_pct_of_supply": 7.728225699678529,
+        "balance_pt_onchain": 1948715.6516529287
+      },
+      {
+        "rank": 5,
+        "address": "0x4a61433ef785a05da448b0935f316870767b75ab",
+        "label": "",
+        "balance_pt": 5.0,
+        "share_pct_arbiscan": 6.4686,
+        "share_pct_of_supply": 6.468573369172748,
+        "balance_pt_onchain": 1631087.2195278404
+      },
+      {
+        "rank": 6,
+        "address": "0xd7b1c72dd8eb28bd17fa4ca1823ee50f095deed1",
+        "label": "",
+        "balance_pt": 6.0,
+        "share_pct_arbiscan": 2.8563,
+        "share_pct_of_supply": 2.8562850686918138,
+        "balance_pt_onchain": 720228.3726229464
+      },
+      {
+        "rank": 7,
+        "address": "0x311853eb5310a4f61215ba48a520f95bb35348c8",
+        "label": "",
+        "balance_pt": 7.0,
+        "share_pct_arbiscan": 2.7472,
+        "share_pct_of_supply": 2.747171591371875,
+        "balance_pt_onchain": 692714.7945621391
+      },
+      {
+        "rank": 8,
+        "address": "0x08fc74f337c5287a67c38169ee95c3a6ae6aa7d4",
+        "label": "",
+        "balance_pt": 8.0,
+        "share_pct_arbiscan": 2.3144,
+        "share_pct_of_supply": 2.314360360907619,
+        "balance_pt_onchain": 583579.0043053998
+      },
+      {
+        "rank": 9,
+        "address": "0x548b3100036f4772efdabb455a15f196adcfbc57",
+        "label": "",
+        "balance_pt": 9.0,
+        "share_pct_arbiscan": 2.0574,
+        "share_pct_of_supply": 2.0574414264228795,
+        "balance_pt_onchain": 518795.44747200777
+      },
+      {
+        "rank": 10,
+        "address": "0xc42973b5496d6767ccfadd8612a3a12d4843a912",
+        "label": "",
+        "balance_pt": 10.0,
+        "share_pct_arbiscan": 2.0542,
+        "share_pct_of_supply": 2.0542419242755177,
+        "balance_pt_onchain": 517988.67497928406
+      }
+    ],
+    "note": "Ranked PT ERC-20 balances. Pendle market address is AMM inventory, not an EOA whale. Arbiscan table can lag slightly vs on-chain verify."
+  }
+}

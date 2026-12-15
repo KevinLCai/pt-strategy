@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -1035,6 +1036,170 @@ def fetch_onchain() -> PullResult:
             "erc7540": erc7540,
         }
         path = cache_write("onchain", out, meta={"source": source})
+        return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
+    except Exception as exc:  # noqa: BLE001
+        return PullResult(False, source, utc_now_iso(), error=str(exc))
+
+
+# ---------------------------------------------------------------------------
+# PT holders (concentration)
+# ---------------------------------------------------------------------------
+
+def _known_pt_holder_label(address: str) -> str:
+    a = address.lower()
+    known = {
+        MARKET.lower(): "Pendle market (AMM inventory)",
+        SY.lower(): "SY-sUSDai",
+        YT.lower(): "YT-sUSDai",
+        PENDLE_ROUTER.lower(): "Pendle Router V4",
+        SUSDAI.lower(): "sUSDai vault",
+        USDAI.lower(): "USDai",
+    }
+    return known.get(a, "")
+
+
+def fetch_pt_top_holders(
+    *,
+    top_n: int = 25,
+    verify_onchain: bool = True,
+    sess: requests.Session | None = None,
+) -> PullResult:
+    """Largest PT-sUSDai holders for the live Feb-2027 market (Arbitrum).
+
+    Primary source: Arbiscan token-holders table (needs ``totalSupply`` as ``s``).
+    Optionally re-reads ``balanceOf`` on-chain for the listed addresses.
+    """
+    sess = sess or _session()
+    source = f"arbiscan tokenholders + eth_call balanceOf ({PT})"
+    try:
+        supply_raw = _dec(_eth_call(PT, "0x18160ddd"))
+        supply = supply_raw / 1e18
+        if supply <= 0:
+            return PullResult(False, source, utc_now_iso(), error="PT totalSupply is zero")
+
+        url = (
+            "https://arbiscan.io/token/generic-tokenholders2"
+            f"?m=normal&a={PT}&s={supply_raw}&sid={PT}&p=1"
+        )
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml",
+            "Referer": f"https://arbiscan.io/token/{PT}",
+        }
+        # warm session / cookie
+        sess.get(f"https://arbiscan.io/token/{PT}", timeout=60, headers=headers)
+        resp = sess.get(url, timeout=60, headers=headers)
+        if resp.status_code != 200:
+            return PullResult(
+                False, source, utc_now_iso(), error=f"Arbiscan holders HTTP {resp.status_code}"
+            )
+
+        try:
+            from bs4 import BeautifulSoup
+        except ImportError as exc:  # pragma: no cover
+            return PullResult(False, source, utc_now_iso(), error=f"bs4 required: {exc}")
+
+        soup = BeautifulSoup(resp.text, "html.parser")
+        rows_out: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for table in soup.select("table"):
+            body_rows = table.select("tbody tr")
+            if len(body_rows) < 5:
+                continue
+            for tr in body_rows:
+                href = None
+                for a in tr.select("a"):
+                    h = a.get("href") or ""
+                    m = re.search(r"[?&]a=(0x[a-fA-F0-9]{40})", h, re.I)
+                    if m:
+                        href = m.group(1)
+                        break
+                if not href:
+                    continue
+                addr = href.lower()
+                if addr in seen:
+                    continue
+                texts = [td.get_text(" ", strip=True) for td in tr.select("td")]
+                # typical: rank | address | blank | quantity | share% | blank
+                qty = None
+                share = None
+                for t in texts:
+                    if qty is None and re.fullmatch(r"[0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?", t):
+                        qty = float(t.replace(",", ""))
+                        continue
+                    if share is None and t.endswith("%"):
+                        try:
+                            share = float(t.rstrip("%"))
+                        except ValueError:
+                            pass
+                if qty is None:
+                    continue
+                seen.add(addr)
+                rows_out.append(
+                    {
+                        "rank": len(rows_out) + 1,
+                        "address": addr,
+                        "label": _known_pt_holder_label(addr),
+                        "balance_pt": qty,
+                        "share_pct_arbiscan": share,
+                        "share_pct_of_supply": 100.0 * qty / supply if supply else None,
+                    }
+                )
+                if len(rows_out) >= int(top_n):
+                    break
+            if len(rows_out) >= int(top_n):
+                break
+
+        if not rows_out:
+            return PullResult(
+                False,
+                source,
+                utc_now_iso(),
+                error="Could not parse Arbiscan holders table (page layout/CF block?)",
+            )
+
+        if verify_onchain:
+            for row in rows_out:
+                try:
+                    raw = _eth_call(PT, "0x70a08231" + row["address"][2:].zfill(64))
+                    bal = _dec(raw) / 1e18
+                    row["balance_pt_onchain"] = bal
+                    row["share_pct_of_supply"] = 100.0 * bal / supply if supply else None
+                except Exception as exc:  # noqa: BLE001
+                    row["balance_pt_onchain"] = None
+                    row["onchain_error"] = str(exc)
+                time.sleep(0.05)
+
+        # sort by best available balance
+        def _bal(r: dict[str, Any]) -> float:
+            v = r.get("balance_pt_onchain")
+            if v is None:
+                v = r.get("balance_pt")
+            return float(v or 0.0)
+
+        rows_out.sort(key=_bal, reverse=True)
+        for i, row in enumerate(rows_out, start=1):
+            row["rank"] = i
+
+        top5 = sum(_bal(r) for r in rows_out[:5])
+        top10 = sum(_bal(r) for r in rows_out[:10])
+        out = {
+            "pt": PT,
+            "market": MARKET,
+            "total_supply_pt": supply,
+            "n_listed": len(rows_out),
+            "top5_share_pct": 100.0 * top5 / supply if supply else None,
+            "top10_share_pct": 100.0 * top10 / supply if supply else None,
+            "holders": rows_out,
+            "note": (
+                "Ranked PT ERC-20 balances. Pendle market address is AMM inventory, "
+                "not an EOA whale. Arbiscan table can lag slightly vs on-chain verify."
+            ),
+        }
+        path = cache_write("pt_top_holders", out, meta={"source": source, "top_n": top_n})
         return PullResult(True, source, utc_now_iso(), out, cache_path=str(path))
     except Exception as exc:  # noqa: BLE001
         return PullResult(False, source, utc_now_iso(), error=str(exc))
