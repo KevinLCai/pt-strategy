@@ -1,0 +1,37 @@
+{
+  "name": "incentive_premium_verdict",
+  "fetched_at_utc": "2026-12-16T01:01:57Z",
+  "meta": {},
+  "data": {
+    "part_a": {
+      "implied_uplift_pp": 8.902621371403498,
+      "gap_uplift_pp": 2.7831807096624708,
+      "welch_p_gap": 0.04976589767402409,
+      "mann_whitney_p_gap": 0.01234694579321749,
+      "significant_5pct": true,
+      "boot_gap_ci95": [
+        0.41853587074359244,
+        5.433747382846673
+      ]
+    },
+    "part_a2": {
+      "s3_end": "2027-04-14",
+      "s3_days_left": 118.95719182703705,
+      "feb_implied_apy": 0.11868574300646562,
+      "jun_implied_apy": 0.08606146851513152,
+      "implied_diff_pp": 3.2624274491334093,
+      "gap_diff_pp": 3.2624274491334093,
+      "feb_frac_life_in_s3": 1.0,
+      "jun_frac_life_in_s3": 0.6262315771327472,
+      "jun_days_post_s3": 71.0,
+      "feb_liquidity_usd": 2811090.6214539995,
+      "jun_liquidity_usd": 73034.76482469526
+    },
+    "part_b": {
+      "susde_bucket": "60-120",
+      "susde_implied_uplift_pp": 9.935121274594504,
+      "susde_gap_uplift_pp": 5.380715053742114
+    },
+    "decision": "**Sufficient evidence to support the hypothesis as an economic association** for trade underwriting: points markets are systematically richer (A), the same-issuer Feb vs Jun S3-overlap check agrees (A2), and within-name ON/OFF checks move the same way (B). **Not** sufficient as clean causal proof that points alone *create* the premium."
+  }
+}

@@ -39,6 +39,7 @@ CHAIN_NAMES = {
 
 USDC_BY_CHAIN = {
     1: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    143: "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
     42161: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
     8453: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     56: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
@@ -48,6 +49,7 @@ USDC_BY_CHAIN = {
 
 RPC_BY_CHAIN = {
     1: "https://ethereum.publicnode.com",
+    143: "https://rpc.monad.xyz",
     42161: "https://arb1.arbitrum.io/rpc",
     8453: "https://mainnet.base.org",
     56: "https://bsc-dataseed.binance.org",
@@ -119,10 +121,12 @@ def fetch_all_markets(sess: requests.Session | None = None) -> list[dict[str, An
     skip = 0
     total: int | None = None
     while True:
-        resp = sess.get(
+        resp = _request_with_retries(
+            sess,
+            "GET",
             f"{PENDLE_BASE}/v2/markets/all",
             params={"limit": PAGE_LIMIT, "skip": skip},
-            timeout=REQUEST_TIMEOUT_S,
+            retries=6,
         )
         resp.raise_for_status()
         payload = resp.json()
@@ -153,9 +157,11 @@ def fetch_swapping_prices(
     chain_id: int, market_address: str, sess: requests.Session | None = None
 ) -> dict[str, Any]:
     sess = sess or _session()
-    resp = sess.get(
+    resp = _request_with_retries(
+        sess,
+        "GET",
         f"{PENDLE_BASE}/v1/sdk/{chain_id}/markets/{market_address}/swapping-prices",
-        timeout=REQUEST_TIMEOUT_S,
+        retries=6,
     )
     resp.raise_for_status()
     return resp.json()
@@ -203,10 +209,12 @@ def fetch_market_history(
     sess: requests.Session | None = None,
 ) -> list[dict[str, Any]]:
     sess = sess or _session()
-    resp = sess.get(
+    resp = _request_with_retries(
+        sess,
+        "GET",
         f"{PENDLE_BASE}/v3/{chain_id}/markets/{market_address}/historical-data",
         params={"time_frame": time_frame},
-        timeout=REQUEST_TIMEOUT_S,
+        retries=6,
     )
     resp.raise_for_status()
     return list((resp.json() or {}).get("results") or [])
@@ -401,15 +409,16 @@ def quote_locked_returns(
     if not usdc or not pt:
         return pd.DataFrame()
 
+    pt_decimals = erc20_decimals(chain_id, pt)
     rows: list[dict[str, Any]] = []
     for size in sizes_usd:
-        amount_wei = int(size * 1_000_000)  # USDC 6 decimals
+        amount_wei = int(size * 1_000_000)  # Circle USDC is 6 decimals on the chains we quote
         try:
             payload = convert_quote(chain_id, usdc, amount_wei, pt, sess=sess)
             route = _best_route(payload)
             data = route.get("data") or {}
             out = (route.get("outputs") or [{}])[0]
-            pt_out = int(out.get("amount") or 0) / 1e18
+            pt_out = int(out.get("amount") or 0) / (10**pt_decimals)
             impact = float(data.get("priceImpact") or 0)
             eff = data.get("effectiveApy")
             days = float(snapshot.get("days_to_maturity") or 0)
@@ -473,13 +482,14 @@ def quote_exit_to_usdc(
         return pd.DataFrame()
 
     underlying_decimals = erc20_decimals(chain_id, underlying) if underlying else 18
+    pt_decimals = erc20_decimals(chain_id, pt)
 
     rows: list[dict[str, Any]] = []
     for size in sizes_usd:
-        pt_wei = int((size / float(pt_usd)) * 1e18)
+        pt_wei = int((size / float(pt_usd)) * (10**pt_decimals))
         row: dict[str, Any] = {
             "size_usd": size,
-            "pt_in": pt_wei / 1e18,
+            "pt_in": pt_wei / (10**pt_decimals),
             "exit_token": None,
             "exit_amount": None,
             "usdc_out": None,
@@ -691,6 +701,16 @@ def _tier_from_statuses(statuses: list[str], *, allow_weak: bool = True) -> str:
     return "PASS"
 
 
+def _tightest_ok(df: pd.DataFrame) -> dict[str, Any] | None:
+    """Smallest-|impact| successful quote, used when nothing clears the 1% cap."""
+    if df is None or df.empty or "ok" not in df.columns or "price_impact" not in df.columns:
+        return None
+    ok = df.loc[df["ok"] == True]  # noqa: E712
+    if ok.empty:
+        return None
+    return ok.loc[ok["price_impact"].abs().idxmin()].to_dict()
+
+
 def _pick_trade_size(
     locked: pd.DataFrame,
     exit_quotes: pd.DataFrame,
@@ -733,7 +753,7 @@ def evaluate_checks(
     incentive: dict[str, Any],
     *,
     overlay: MarketOverlay | None = None,
-    tbill_apy: float = TBILL_APY,
+    tbill_apy: float | None = TBILL_APY,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, float | None, str, str, str, str]:
     """Two-tier qualification.
 
@@ -843,27 +863,64 @@ def evaluate_checks(
         net_apr = entry_pick.get("fixed_apy_formula")
         if net_apr is None:
             net_apr = entry_pick.get("effective_apy")
-    premium_ok = (
-        gap >= PASS_MIN_GAP
-        and net_apr is not None
-        and float(net_apr) > tbill_apy
-        and float(net_apr) > 0
-    )
-    hard.append(
-        {
-            "check": "premium_after_costs",
-            "tier": "hard",
-            "status": _status(False if entry_pick is None else premium_ok),
-            "detail": (
-                "no entry quote"
-                if entry_pick is None
-                else (
-                    f"netAPR={float(net_apr)*100:.2f}% vs T-bill {tbill_apy*100:.1f}% "
-                    f"@ ${recommended:,.0f}; gap={gap*100:.2f}pp"
+    if tbill_apy is None:
+        best_entry = _tightest_ok(locked)
+        if entry_pick is not None and net_apr is not None:
+            prem_detail = (
+                f"T-bill unavailable; netAPR={float(net_apr)*100:.2f}% "
+                f"@ ${recommended:,.0f}; gap={gap*100:.2f}pp"
+            )
+        elif best_entry is not None:
+            best_net = best_entry.get("fixed_apy_formula")
+            net_txt = "n/a" if best_net is None else f"{float(best_net)*100:.2f}%"
+            prem_detail = (
+                f"T-bill unavailable; tightest entry impact="
+                f"{abs(float(best_entry['price_impact']))*10_000:.0f} bp "
+                f"at ${float(best_entry['size_usd']):,.0f}, netAPR={net_txt}"
+            )
+        else:
+            prem_detail = "T-bill unavailable; no entry quote"
+        hard.append(
+            {
+                "check": "premium_after_costs",
+                "tier": "hard",
+                "status": "REVIEW",
+                "detail": prem_detail,
+            }
+        )
+    else:
+        premium_ok = (
+            gap >= PASS_MIN_GAP
+            and net_apr is not None
+            and float(net_apr) > tbill_apy
+            and float(net_apr) > 0
+        )
+        if entry_pick is None:
+            best_entry = _tightest_ok(locked)
+            if best_entry is None:
+                prem_detail = "no entry quote"
+            else:
+                best_net = best_entry.get("fixed_apy_formula")
+                net_txt = "n/a" if best_net is None else f"{float(best_net)*100:.2f}%"
+                prem_detail = (
+                    f"no size with |entry impact| ≤ {PASS_MAX_ENTRY_IMPACT*100:.0f}%; "
+                    f"tightest={abs(float(best_entry['price_impact']))*10_000:.0f} bp "
+                    f"at ${float(best_entry['size_usd']):,.0f}, netAPR={net_txt}; "
+                    f"gap={gap*100:.2f}pp vs T-bill {tbill_apy*100:.2f}%"
                 )
-            ),
-        }
-    )
+        else:
+            prem_detail = (
+                f"netAPR={float(net_apr)*100:.2f}% vs T-bill {tbill_apy*100:.2f}% "
+                f"@ ${recommended:,.0f}; gap={gap*100:.2f}pp"
+            )
+        hard.append(
+            {
+                "check": "premium_after_costs",
+                "tier": "hard",
+                "status": _status(False if entry_pick is None else premium_ok),
+                "detail": prem_detail,
+            }
+        )
 
     hard_df = pd.DataFrame(hard)
     hard_tier = "FAIL" if (hard_df["status"] == "FAIL").any() else (
@@ -900,9 +957,24 @@ def evaluate_checks(
         )
         if overlay.secondary_exit_notes:
             auto_detail += f" | secondary: {overlay.secondary_exit_notes[:100]}"
-    elif not withdrawal:
-        auto_exit = "FAIL"
-        auto_detail = "missing protocol redemption description"
+    else:
+        best_exit = _tightest_ok(exit_quotes)
+        if best_exit is not None:
+            auto_exit = "WEAK"
+            auto_detail = (
+                f"no exit inside {PASS_MAX_EXIT_IMPACT*100:.0f}% impact; "
+                f"tightest {best_exit.get('exit_token')} impact="
+                f"{abs(float(best_exit['price_impact']))*100:.2f}% "
+                f"at ${float(best_exit['size_usd']):,.0f}"
+            )
+            if withdrawal:
+                auto_detail += f"; protocol: {withdrawal[:80]}"
+        elif not withdrawal:
+            auto_exit = "FAIL"
+            auto_detail = "missing protocol redemption description and no exit quote"
+        else:
+            auto_exit = "REVIEW"
+            auto_detail = f"no exit quote; protocol: {withdrawal[:80]}"
 
     hand_exit = (overlay.exit_path_score or "").upper() or None
     exit_status = hand_exit or auto_exit
@@ -1065,7 +1137,7 @@ def underwrite_market(
     overlay: MarketOverlay | None = None,
     markets: list[dict[str, Any]] | None = None,
     sess: requests.Session | None = None,
-    tbill_apy: float = TBILL_APY,
+    tbill_apy: float | None = TBILL_APY,
 ) -> UnderwriteResult:
     sess = sess or _session()
     overlay = overlay or MarketOverlay()

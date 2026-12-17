@@ -1,0 +1,24 @@
+{
+  "name": "incentive_premium_verdict",
+  "fetched_at_utc": "2026-12-17T10:30:55Z",
+  "meta": {},
+  "data": {
+    "part_a": {
+      "implied_uplift_pp": 8.669636150073806,
+      "gap_uplift_pp": 2.681879596206717,
+      "welch_p_gap": 0.05590133957777385,
+      "mann_whitney_p_gap": 0.009031596545689302,
+      "significant_5pct": true,
+      "boot_gap_ci95": [
+        0.30806123342315667,
+        5.29745055933188
+      ]
+    },
+    "part_b": {
+      "susde_bucket": "60-120",
+      "susde_implied_uplift_pp": 9.932732204842454,
+      "susde_gap_uplift_pp": 5.394709179192709
+    },
+    "decision": "**Sufficient evidence to support the hypothesis as an economic association** for trade underwriting: points markets are systematically richer (A), and within-name ON/OFF checks move in the same direction (B). **Not** sufficient as clean causal proof that points alone *create* the premium."
+  }
+}

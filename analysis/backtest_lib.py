@@ -1017,6 +1017,347 @@ def plot_susdai_apr_history(
     return paths
 
 
+def _clean_history_frame(
+    df: pd.DataFrame,
+    *,
+    min_dte: float,
+    max_implied: float,
+) -> pd.DataFrame:
+    c = clean_rate_history(df, min_dte=min_dte, max_implied=max_implied)
+    if c.empty or "timestamp" not in c.columns:
+        return c
+    out = c.copy()
+    out["timestamp"] = pd.to_datetime(out["timestamp"], utc=True)
+    return out.sort_values("timestamp").reset_index(drop=True)
+
+
+def _rate_window(df: pd.DataFrame, mask: pd.Series) -> dict[str, Any]:
+    sub = df.loc[mask]
+    if sub.empty:
+        return {"n": 0}
+    return {
+        "n": int(len(sub)),
+        "start": sub["timestamp"].iloc[0],
+        "end": sub["timestamp"].iloc[-1],
+        "mean_implied": float(sub["impliedApy"].mean()),
+        "mean_underlying": float(sub["underlyingApy"].mean()),
+        "mean_gap": float(sub["gap"].mean()),
+        "last_implied": float(sub["impliedApy"].iloc[-1]),
+        "last_underlying": float(sub["underlyingApy"].iloc[-1]),
+        "last_gap": float(sub["gap"].iloc[-1]),
+    }
+
+
+def _pct(x: float | None, digits: int = 2) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    return f"{100 * x:.{digits}f}"
+
+
+def _pp(x: float | None, digits: int = 2) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return "—"
+    return f"{100 * x:.{digits}f}"
+
+
+def _day(ts: Any) -> str:
+    if ts is None or pd.isna(ts):
+        return "—"
+    return pd.Timestamp(ts).strftime("%-d %b %Y")
+
+
+def _negative_gap_sentence(feb: pd.DataFrame) -> str:
+    """Describe the longest run of days where the PT yields less than the vault."""
+    if feb.empty or "gap" not in feb.columns:
+        return ""
+    neg = feb["gap"] < 0
+    if not neg.any():
+        return ""
+    runs: list[tuple[int, int]] = []
+    start = None
+    for i, flag in enumerate(neg.tolist()):
+        if flag and start is None:
+            start = i
+        elif not flag and start is not None:
+            runs.append((start, i - 1))
+            start = None
+    if start is not None:
+        runs.append((start, len(feb) - 1))
+    a, b = max(runs, key=lambda ab: ab[1] - ab[0])
+    if b - a + 1 < 3:
+        return ""
+    sub = feb.iloc[a : b + 1]
+    n_days = b - a + 1
+    return (
+        f"From {_day(sub['timestamp'].iloc[0])} to {_day(sub['timestamp'].iloc[-1])} "
+        f"the gap is negative: implied averages {_pct(float(sub['impliedApy'].mean()))}% "
+        f"while the vault yield averages {_pct(float(sub['underlyingApy'].mean()))}%. "
+        f"For those {n_days} days the floating yield sits above the locked APR."
+    )
+
+
+def plot_susdai_premium_gap(
+    histories: dict[str, pd.DataFrame],
+    *,
+    highlight_expiry: str = "2027-02-25",
+    handoff: str = "2026-10-15",
+    out_dir: Path | None = None,
+    min_dte: float = 14.0,
+    max_implied: float = 0.50,
+) -> dict[str, Any]:
+    """Chart the locked APR and the gap, and write the reading from the tape.
+
+    The gap is impliedApy − underlyingApy: the premium for holding the PT
+    instead of sUSDai. Days inside `min_dte` and implied above `max_implied`
+    are dropped, matching the other 06b charts.
+
+    `handoff` is the calendar date Allo Season 3 started (Season 2 stopped
+    accruing at 23:59 UTC the day before). It is a reference line, not a
+    fitted break.
+    """
+    import matplotlib.pyplot as plt
+
+    out_dir = out_dir or CACHE_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    handoff_ts = pd.Timestamp(handoff, tz="UTC")
+    paths: dict[str, Path] = {}
+
+    frames: list[tuple[str, pd.DataFrame]] = []
+    highlight: pd.DataFrame | None = None
+    for df in histories.values():
+        if df.empty or "error" in df.columns or "expiry" not in df.columns:
+            continue
+        c = _clean_history_frame(df, min_dte=min_dte, max_implied=max_implied)
+        if c.empty or "gap" not in c.columns:
+            continue
+        expiry = str(c["expiry"].iloc[0])
+        frames.append((expiry, c))
+        if expiry == highlight_expiry:
+            highlight = c
+    frames.sort(key=lambda x: x[0])
+
+    maturity_rows: list[dict[str, Any]] = []
+    for expiry, c in frames:
+        maturity_rows.append(
+            {
+                "expiry": expiry,
+                "n_days": int(len(c)),
+                "start": c["timestamp"].iloc[0],
+                "end": c["timestamp"].iloc[-1],
+                "mean_implied": float(c["impliedApy"].mean()),
+                "mean_underlying": float(c["underlyingApy"].mean()),
+                "mean_gap": float(c["gap"].mean()),
+                "pct_days_gap_ge_2pp": float((c["gap"] >= 0.02).mean()),
+            }
+        )
+    maturities = pd.DataFrame(maturity_rows)
+
+    if not maturities.empty:
+        fig, ax = plt.subplots(figsize=(11, 4.8))
+        x = range(len(maturities))
+        und = maturities["mean_underlying"] * 100
+        gap = maturities["mean_gap"] * 100
+        ax.bar(list(x), und, color="#6b8f71", label="sUSDai floating yield", width=0.72)
+        ax.bar(
+            list(x),
+            gap,
+            bottom=und,
+            color="#c47b2b",
+            label="Gap (premium over sUSDai)",
+            width=0.72,
+        )
+        for i, (u, g) in enumerate(zip(und, gap)):
+            ax.text(i, u + g + 0.35, f"{u + g:.1f}%", ha="center", va="bottom", fontsize=8, color="#1f4e79")
+        labels = [
+            f"{e}\nn={n}"
+            for e, n in zip(maturities["expiry"], maturities["n_days"])
+        ]
+        ax.set_xticks(list(x))
+        ax.set_xticklabels(labels, fontsize=8)
+        ax.set_ylabel("Mean APR (%)  =  yield + gap")
+        ax.set_title("PT-sUSDai — fixed APR split into vault yield and premium, by maturity")
+        ax.set_ylim(0, float((und + gap).max()) + 4)
+        ax.grid(True, axis="y", alpha=0.3)
+        ax.legend(loc="upper right", fontsize=8)
+        fig.tight_layout()
+        p = out_dir / "apr_premium_gap_by_maturity.png"
+        fig.savefig(p, dpi=140)
+        plt.close(fig)
+        paths["by_maturity"] = p
+
+    windows = pd.DataFrame()
+    if highlight is not None and not highlight.empty:
+        dec_start = pd.Timestamp("2026-12-01", tz="UTC")
+        fortnight_end = handoff_ts + pd.Timedelta(days=16)  # 15 Oct through 31 Oct
+        specs = [
+            ("Through 14 Oct 2026", highlight["timestamp"] < handoff_ts),
+            ("15–31 Oct 2026", (highlight["timestamp"] >= handoff_ts) & (highlight["timestamp"] <= fortnight_end)),
+            ("December", highlight["timestamp"] >= dec_start),
+        ]
+        rows = []
+        for label, mask in specs:
+            stats = _rate_window(highlight, mask)
+            stats["window"] = label
+            rows.append(stats)
+        last = highlight.iloc[-1]
+        rows.append(
+            {
+                "window": "Latest day",
+                "n": 1,
+                "start": last["timestamp"],
+                "end": last["timestamp"],
+                "mean_implied": float(last["impliedApy"]),
+                "mean_underlying": float(last["underlyingApy"]),
+                "mean_gap": float(last["gap"]),
+                "last_implied": float(last["impliedApy"]),
+                "last_underlying": float(last["underlyingApy"]),
+                "last_gap": float(last["gap"]),
+            }
+        )
+        windows = pd.DataFrame(rows)
+
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7.2), sharex=True)
+        ts = highlight["timestamp"].dt.tz_localize(None)
+        handoff_naive = handoff_ts.tz_localize(None)
+        ax1.plot(ts, highlight["impliedApy"] * 100, color="#1f4e79", lw=2, label="Implied APR (locked PT rate)")
+        ax1.plot(ts, highlight["underlyingApy"] * 100, color="#6b8f71", lw=1.5, label="sUSDai floating yield")
+        ax1.axvline(handoff_naive, color="#8c4a3a", lw=1, ls="--", label="15 Oct 2026  Season 3 starts")
+        ax1.set_ylabel("%")
+        ax1.set_title(f"PT-sUSDai {highlight_expiry} — locked APR and the premium over sUSDai")
+        ax1.grid(True, alpha=0.3)
+        ax1.legend(loc="best", fontsize=8)
+
+        ax2.plot(ts, highlight["gap"] * 100, color="#c47b2b", lw=2, label="Gap (implied − sUSDai yield)")
+        ax2.axhline(2.0, color="#1f4e79", lw=0.8, ls=":", label="2pp")
+        ax2.axhline(0.0, color="0.5", lw=0.6)
+        ax2.axvline(handoff_naive, color="#8c4a3a", lw=1, ls="--")
+        ax2.set_ylabel("Gap (percentage points)")
+        ax2.grid(True, alpha=0.3)
+        ax2.legend(loc="best", fontsize=8)
+        _format_date_axis(ax2, ts)
+        fig.tight_layout()
+        p = out_dir / f"apr_premium_gap_{highlight_expiry}.png"
+        fig.savefig(p, dpi=140)
+        plt.close(fig)
+        paths["path"] = p
+
+    note = _premium_gap_note(maturities, windows, highlight, handoff=handoff)
+    return {"paths": paths, "note": note, "windows": windows, "maturities": maturities}
+
+
+def _premium_gap_note(
+    maturities: pd.DataFrame,
+    windows: pd.DataFrame,
+    highlight: pd.DataFrame | None,
+    *,
+    handoff: str,
+) -> str:
+    lines: list[str] = ["### Note — what the APR and the gap are doing", ""]
+    lines.append(
+        "The gap is the premium over holding sUSDai: locked PT APR minus the vault’s floating yield. "
+        "A move in the locked APR is the move in the vault yield plus the move in this premium."
+    )
+    lines.append("")
+    if maturities.empty:
+        lines.append("No cleaned sUSDai history was available for the maturity split.")
+        return "\n".join(lines)
+
+    def row(expiry: str) -> pd.Series | None:
+        hit = maturities.loc[maturities["expiry"] == expiry]
+        return None if hit.empty else hit.iloc[0]
+
+    first = maturities.iloc[0]
+    second = maturities.iloc[1] if len(maturities) > 1 else None
+    later = maturities.loc[maturities["expiry"] >= "2026-06-18"]
+    later_gap_lo = float(later["mean_gap"].min()) if not later.empty else float("nan")
+    later_gap_hi = float(later["mean_gap"].max()) if not later.empty else float("nan")
+    later_und_lo = float(later["mean_underlying"].min()) if not later.empty else float("nan")
+    later_und_hi = float(later["mean_underlying"].max()) if not later.empty else float("nan")
+    second_clause = " and then"
+    if second is not None and str(second["expiry"]) < "2026-06-18":
+        second_clause = (
+            f" to {_pp(float(second['mean_gap']))} percentage points on the {second['expiry']} market, and then"
+        )
+    lines.append(
+        f"Across maturities, the vault yield goes from {_pct(float(first['mean_underlying']))}% "
+        f"on the {first['expiry']} market into a {_pct(later_und_lo, 1)}–{_pct(later_und_hi, 1)}% range "
+        f"from the June 2026 maturity onward. The gap goes from {_pp(float(first['mean_gap']))} percentage points "
+        f"on that first market{second_clause} sits between {_pp(later_gap_lo, 1)} and "
+        f"{_pp(later_gap_hi, 1)} percentage points from June 2026 onward. "
+        f"The lower fixed APR on those later markets is that premium closing. "
+        f"The stack on the maturity chart is the mean locked APR; the green part is sUSDai’s own yield "
+        f"and the amber part is the premium."
+    )
+    june = row("2027-06-24")
+    if june is not None:
+        lines.append("")
+        lines.append(
+            f"The 24 Jun 2027 maturity averages {_pct(float(june['mean_implied']))}% implied "
+            f"on a {_pct(float(june['mean_underlying']))}% vault yield, so the gap is "
+            f"{_pp(float(june['mean_gap']))} percentage points. "
+            f"Its history starts {_day(june['start'])}, after the 15 Oct 2026 season handoff, "
+            f"and the lower fixed rate is a thinner premium on the longer tenor. "
+            f"The gap is at least 2 percentage points on {_pct(float(june['pct_days_gap_ge_2pp']), 0)}% of its days."
+        )
+    lines.append("")
+    if windows.empty:
+        lines.append(f"The {handoff} market path was not in this pull.")
+        return "\n".join(lines)
+
+    by_label = {r["window"]: r for _, r in windows.iterrows()}
+    pre = by_label.get("Through 14 Oct 2026", {})
+    fortnight = by_label.get("15–31 Oct 2026", {})
+    december = by_label.get("December", {})
+    latest = by_label.get("Latest day", {})
+    open_sentence = ""
+    if highlight is not None and not highlight.empty:
+        first_day = highlight.iloc[0]
+        settled = highlight.loc[highlight["underlyingApy"] >= 0.06]
+        if not settled.empty and float(first_day["underlyingApy"]) < 0.06:
+            s = settled.iloc[0]
+            open_sentence = (
+                f"On the first print, {_day(first_day['timestamp'])}, the vault yield is "
+                f"{_pct(float(first_day['underlyingApy']))}% and the gap is "
+                f"{_pp(float(first_day['gap']))} percentage points. "
+                f"By {_day(s['timestamp'])} the vault yield is {_pct(float(s['underlyingApy']))}% "
+                f"and the gap is {_pp(float(s['gap']))} percentage points. "
+                f"The wide gap in that opening week is the vault yield ramping up to its running level."
+            )
+    if open_sentence:
+        lines.append(open_sentence)
+        lines.append("")
+    lines.append(
+        "On the 25 Feb 2027 market the premium widens after the season handoff. "
+        "Allo Season 2 stopped accruing at 23:59 UTC on 14 Oct 2026. Season 3 started at midnight, "
+        "runs through 14 Apr 2027, and still pays points on Pendle YT, including 10x on locked YT "
+        "of this expiry (USD.AI, “Allo Game: Flatiron Ends, Metropolitan Begins,” 14 Oct 2026). "
+        f"Through 14 Oct this market averages {_pct(pre.get('mean_implied'))}% implied, "
+        f"{_pct(pre.get('mean_underlying'))}% underlying, and a {_pp(pre.get('mean_gap'))} percentage point gap "
+        f"({int(pre.get('n') or 0)} days). "
+        f"From 15 to 31 Oct implied averages {_pct(fortnight.get('mean_implied'))}% and the vault yield "
+        f"{_pct(fortnight.get('mean_underlying'))}%, so the gap averages {_pp(fortnight.get('mean_gap'))} "
+        f"percentage points. The softer fixed rate in that fortnight is a lower vault yield, with a wider premium. "
+        f"In December implied averages {_pct(december.get('mean_implied'))}% against a "
+        f"{_pct(december.get('mean_underlying'))}% vault yield, a {_pp(december.get('mean_gap'))} percentage point gap. "
+        f"The latest print, {_day(latest.get('end'))}, is {_pct(latest.get('mean_implied'))}% implied "
+        f"and a {_pp(latest.get('mean_gap'))} percentage point gap over "
+        f"{_pct(latest.get('mean_underlying'))}%. "
+        "The richer fixed rate is a wider premium over a vault yield still near 7%."
+    )
+    if highlight is not None:
+        spell = _negative_gap_sentence(highlight)
+        if spell:
+            lines.append("")
+            lines.append(spell)
+    lines.append("")
+    lines.append(
+        "The entry score further down is this gap divided by the 14-day volatility of changes in the fixed rate. "
+        "A wider premium can still score lower when the fixed rate is noisy. "
+        "Points are in 06a. Credit is in 04b. These charts are entry marks."
+    )
+    return "\n".join(lines)
+
+
 def performance_summary(
     histories: dict[str, pd.DataFrame],
     *,

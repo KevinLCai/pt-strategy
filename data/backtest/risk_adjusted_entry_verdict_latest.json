@@ -1,31 +1,31 @@
 {
   "name": "risk_adjusted_entry_verdict",
-  "fetched_at_utc": "2026-12-13T16:11:09Z",
+  "fetched_at_utc": "2026-12-17T10:30:50Z",
   "meta": {},
   "data": {
     "best_dte_bucket": "far (>120d)",
     "best_bucket_stats": {
       "dte_bucket": "far (>120d)",
-      "n_days": 321,
-      "mean_gap": 0.02084824246428486,
-      "std_gap": 0.014570466939447746,
-      "risk_adjusted_IR": 1.4308561661699948,
-      "mean_implied": 0.09039681346231541,
-      "median_implied": 0.09192669804466136
+      "n_days": 325,
+      "mean_gap": 0.02080158615224428,
+      "std_gap": 0.014488138961013008,
+      "risk_adjusted_IR": 1.4357666093775399,
+      "mean_implied": 0.090369047579246,
+      "median_implied": 0.09168353786364225
     },
     "highlight_best_day": {
       "timestamp": "2026-09-19 00:00:00+00:00",
       "days_to_expiry": 159.0,
       "implied_apy": 0.10755216147439506,
       "gap": 0.035770172150357604,
-      "risk_adjusted": 16.516671586650126
+      "risk_adjusted": 16.478155693587777
     },
     "highlight_latest": {
-      "timestamp": "2026-12-13 00:00:00+00:00",
-      "days_to_expiry": 74.0,
-      "implied_apy": 0.11561963254817753,
-      "gap": 0.04430867140446648,
-      "risk_adjusted": 3.7808821425340513
+      "timestamp": "2026-12-17 00:00:00+00:00",
+      "days_to_expiry": 70.0,
+      "implied_apy": 0.11552916475337005,
+      "gap": 0.04444849892743985,
+      "risk_adjusted": 3.803416323680424
     },
     "definition": "Daily score = gap / 14d rolling std of \u0394(implied). Bucket IR = mean(gap)/std(gap) pooled across sUSDai maturities. Best entry = highest score / IR \u2014 rich premium vs noisy rate moves."
   }

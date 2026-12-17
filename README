@@ -12,6 +12,7 @@ Pendle PT risk premium strategy.
 | `analysis/05_susdai_capacity.ipynb` | Memo §5 Capacity — float share, ask depth, LOB, exit ladders, holders |
 | `analysis/06a_incentive_premium.ipynb` | Stats — do incentive/points programmes create a PT premium? |
 | `analysis/06b_susdai_history.ipynb` | Backtest — PT-sUSDai history, RA entry, MDD / RoC / APR |
+| `analysis/06c_backtest.ipynb` | Yield-bearing universe screen, then the sUSDai spells |
 | `notebooks/03_susdai_trade.ipynb` | Fuller trade memo draft (put-on / returns / stress / capacity) |
 
 Helpers for the memo: `analysis/susdai.py`. Cached pulls + CSVs: `data/susdai/`.

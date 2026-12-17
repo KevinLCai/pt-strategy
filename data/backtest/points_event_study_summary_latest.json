@@ -1,6 +1,6 @@
 {
   "name": "points_event_study_summary",
-  "fetched_at_utc": "2026-12-13T17:27:19Z",
+  "fetched_at_utc": "2026-12-17T10:30:54Z",
   "meta": {},
   "data": {
     "n_transitions": 32,
@@ -14,8 +14,8 @@
       },
       {
         "bucket": "60-120",
-        "implied_uplift": 0.09939912261327574,
-        "gap_uplift": 0.05334639449772028,
+        "implied_uplift": 0.09932732204842454,
+        "gap_uplift": 0.05394709179192709,
         "n_markets_points": 13,
         "n_markets_no_points": 2
       }

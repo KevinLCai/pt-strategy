@@ -1,0 +1,47 @@
+{
+  "name": "incentive_premium_sensitivity",
+  "fetched_at_utc": "2026-12-16T23:19:29Z",
+  "meta": {},
+  "data": [
+    {
+      "min_liquidity_usd": 250000,
+      "n_points": 16,
+      "n_no_points": 15,
+      "mean_gap_points": 0.05005387088670918,
+      "mean_gap_no_points": 0.005110368818231292,
+      "diff": 0.044943502068477886,
+      "welch_p": 0.0032067660708726712,
+      "significant_5pct": true
+    },
+    {
+      "min_liquidity_usd": 500000,
+      "n_points": 12,
+      "n_no_points": 13,
+      "mean_gap_points": 0.03408519678599355,
+      "mean_gap_no_points": 0.006091325785427987,
+      "diff": 0.027993871000565565,
+      "welch_p": 0.046939001792516685,
+      "significant_5pct": true
+    },
+    {
+      "min_liquidity_usd": 1000000,
+      "n_points": 10,
+      "n_no_points": 9,
+      "mean_gap_points": 0.025144868990464107,
+      "mean_gap_no_points": -0.00035112481548525465,
+      "diff": 0.02549599380594936,
+      "welch_p": 0.041317060609378516,
+      "significant_5pct": true
+    },
+    {
+      "min_liquidity_usd": 2000000,
+      "n_points": 7,
+      "n_no_points": 5,
+      "mean_gap_points": 0.028516948695884153,
+      "mean_gap_no_points": 0.0004004319130741354,
+      "diff": 0.028116516782810016,
+      "welch_p": 0.10517130911619883,
+      "significant_5pct": false
+    }
+  ]
+}

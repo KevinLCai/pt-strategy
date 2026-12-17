@@ -1,0 +1,142 @@
+{
+  "name": "pendle_max_routable",
+  "fetched_at_utc": "2026-12-17T10:31:14Z",
+  "meta": {
+    "source": "pendle convert binary search max routable"
+  },
+  "data": {
+    "best": {
+      "size_usd": 944286,
+      "ok": true,
+      "price_impact_bp": 24.99349029971207,
+      "pt_out": 962089.8692490772,
+      "pt_effective": 0.9814945881688024,
+      "fixed_apy_formula": 0.1029737794270913,
+      "effective_apy_sdk": 0.09694394487322233,
+      "error": null
+    },
+    "tried": [
+      {
+        "size_usd": 2525000,
+        "ok": true,
+        "price_impact_bp": 151.4380388763261,
+        "pt_out": 2539996.4342716467,
+        "pt_effective": 0.9940958837306608,
+        "fixed_apy_formula": 0.031559233391851516,
+        "effective_apy_sdk": 0.028001966716699078,
+        "error": null
+      },
+      {
+        "size_usd": 1287499,
+        "ok": true,
+        "price_impact_bp": 44.029495571396694,
+        "pt_out": 1309270.566290141,
+        "pt_effective": 0.9833712245194426,
+        "fixed_apy_formula": 0.09197385633087518,
+        "effective_apy_sdk": 0.08649101314390828,
+        "error": null
+      },
+      {
+        "size_usd": 668749,
+        "ok": true,
+        "price_impact_bp": 10.99147872159845,
+        "pt_out": 682314.2352580808,
+        "pt_effective": 0.9801187861001467,
+        "fixed_apy_formula": 0.11112192547936561,
+        "effective_apy_sdk": 0.10467743261082796,
+        "error": null
+      },
+      {
+        "size_usd": 978124,
+        "ok": true,
+        "price_impact_bp": 26.823787768452206,
+        "pt_out": 996383.0034635059,
+        "pt_effective": 0.9816747140406489,
+        "fixed_apy_formula": 0.1019122642246435,
+        "effective_apy_sdk": 0.0959435359441676,
+        "error": null
+      },
+      {
+        "size_usd": 823436,
+        "ok": true,
+        "price_impact_bp": 18.634192173034627,
+        "pt_out": 839496.0621579255,
+        "pt_effective": 0.9808694014399031,
+        "fixed_apy_formula": 0.10666757916112424,
+        "effective_apy_sdk": 0.1004517042656703,
+        "error": null
+      },
+      {
+        "size_usd": 900780,
+        "ok": true,
+        "price_impact_bp": 22.676102554655408,
+        "pt_out": 917976.8075642582,
+        "pt_effective": 0.9812666208747823,
+        "fixed_apy_formula": 0.10431897901392606,
+        "effective_apy_sdk": 0.09822540817492786,
+        "error": null
+      },
+      {
+        "size_usd": 939452,
+        "ok": true,
+        "price_impact_bp": 24.77057548931053,
+        "pt_out": 957186.1175528206,
+        "pt_effective": 0.9814726548707577,
+        "fixed_apy_formula": 0.10310311955760842,
+        "effective_apy_sdk": 0.09709318849941528,
+        "error": null
+      },
+      {
+        "size_usd": 958788,
+        "ok": true,
+        "price_impact_bp": 25.81788955222513,
+        "pt_out": 976784.5600942797,
+        "pt_effective": 0.9815757119537776,
+        "fixed_apy_formula": 0.10249555128458776,
+        "effective_apy_sdk": 0.09651637448830419,
+        "error": null
+      },
+      {
+        "size_usd": 949120,
+        "ok": true,
+        "price_impact_bp": 25.256848978479262,
+        "pt_out": 966989.4800355646,
+        "pt_effective": 0.9815205021311013,
+        "fixed_apy_formula": 0.10282098868272604,
+        "effective_apy_sdk": 0.09680406759753368,
+        "error": null
+      },
+      {
+        "size_usd": 944286,
+        "ok": true,
+        "price_impact_bp": 24.99349029971207,
+        "pt_out": 962089.8692490772,
+        "pt_effective": 0.9814945881688024,
+        "fixed_apy_formula": 0.1029737794270913,
+        "effective_apy_sdk": 0.09694394487322233,
+        "error": null
+      },
+      {
+        "size_usd": 946703,
+        "ok": true,
+        "price_impact_bp": 25.104090843525114,
+        "pt_out": 964541.7454052212,
+        "pt_effective": 0.9815054708723604,
+        "fixed_apy_formula": 0.10290961108808361,
+        "effective_apy_sdk": 0.09688001422600179,
+        "error": null
+      },
+      {
+        "size_usd": 945494,
+        "ok": true,
+        "price_impact_bp": 25.042165469038185,
+        "pt_out": 963315.8068597089,
+        "pt_effective": 0.9814995178810512,
+        "fixed_apy_formula": 0.10294471151781526,
+        "effective_apy_sdk": 0.09691323742120228,
+        "error": null
+      }
+    ],
+    "max_impact_bp": 25.0
+  }
+}

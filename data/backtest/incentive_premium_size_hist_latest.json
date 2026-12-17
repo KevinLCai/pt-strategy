@@ -1,0 +1,140 @@
+{
+  "name": "incentive_premium_size_hist",
+  "fetched_at_utc": "2026-12-16T23:19:47Z",
+  "meta": {},
+  "data": {
+    "summary": {
+      "n_markets": 9,
+      "strusd_rich_days_clear_250k": 68,
+      "strusd_rich_days_clear_500k": 24
+    },
+    "rows": [
+      {
+        "name": "strUSD",
+        "chain_id": 1,
+        "expiry": "2026-11-26",
+        "n_days": 116,
+        "median_gap_pp": 1.11329350571151,
+        "max_tvl": 7614777.353745587,
+        "median_tvl": 7052055.963932589,
+        "rich_days": 58,
+        "rich_days_tvl_ge_2p5m": 58,
+        "rich_days_tvl_ge_5m": 24,
+        "pct_rich_clear_250k": 100.0,
+        "error": null
+      },
+      {
+        "name": "strUSD",
+        "chain_id": 143,
+        "expiry": "2027-02-04",
+        "n_days": 67,
+        "median_gap_pp": 1.3661076367677216,
+        "max_tvl": 2221097.7047547097,
+        "median_tvl": 2199881.1626149053,
+        "rich_days": 34,
+        "rich_days_tvl_ge_2p5m": 0,
+        "rich_days_tvl_ge_5m": 0,
+        "pct_rich_clear_250k": 0.0,
+        "error": null
+      },
+      {
+        "name": "strUSD",
+        "chain_id": 1,
+        "expiry": "2027-02-25",
+        "n_days": 35,
+        "median_gap_pp": 0.27834637277508456,
+        "max_tvl": 3491792.951235661,
+        "median_tvl": 3224413.1117857504,
+        "rich_days": 18,
+        "rich_days_tvl_ge_2p5m": 10,
+        "rich_days_tvl_ge_5m": 0,
+        "pct_rich_clear_250k": 55.55555555555556,
+        "error": null
+      },
+      {
+        "name": "cUSDO",
+        "chain_id": 1,
+        "expiry": "2025-06-19",
+        "n_days": 71,
+        "median_gap_pp": 7.826436024798267,
+        "max_tvl": 55004861.59697239,
+        "median_tvl": 34884049.26203721,
+        "rich_days": 36,
+        "rich_days_tvl_ge_2p5m": 36,
+        "rich_days_tvl_ge_5m": 36,
+        "pct_rich_clear_250k": 100.0,
+        "error": null
+      },
+      {
+        "name": "cUSDO",
+        "chain_id": 1,
+        "expiry": "2025-11-20",
+        "n_days": 164,
+        "median_gap_pp": 6.409991219924038,
+        "max_tvl": 45636487.157546565,
+        "median_tvl": 29058608.860434778,
+        "rich_days": 82,
+        "rich_days_tvl_ge_2p5m": 80,
+        "rich_days_tvl_ge_5m": 80,
+        "pct_rich_clear_250k": 97.5609756097561,
+        "error": null
+      },
+      {
+        "name": "sUSDe",
+        "chain_id": 1,
+        "expiry": "2026-08-13",
+        "n_days": 104,
+        "median_gap_pp": 0.39968992893839594,
+        "max_tvl": 12825307.057717094,
+        "median_tvl": 8904946.653713096,
+        "rich_days": 52,
+        "rich_days_tvl_ge_2p5m": 46,
+        "rich_days_tvl_ge_5m": 46,
+        "pct_rich_clear_250k": 88.46153846153847,
+        "error": null
+      },
+      {
+        "name": "sUSDe",
+        "chain_id": 1,
+        "expiry": "2026-11-26",
+        "n_days": 95,
+        "median_gap_pp": 0.09629238237900406,
+        "max_tvl": 5172812.922599516,
+        "median_tvl": 3820278.3687430355,
+        "rich_days": 48,
+        "rich_days_tvl_ge_2p5m": 42,
+        "rich_days_tvl_ge_5m": 6,
+        "pct_rich_clear_250k": 87.5,
+        "error": null
+      },
+      {
+        "name": "sUSDe",
+        "chain_id": 9745,
+        "expiry": "2026-06-18",
+        "n_days": 85,
+        "median_gap_pp": 0.32951576731543725,
+        "max_tvl": 9653214.089797417,
+        "median_tvl": 7950134.035700821,
+        "rich_days": 43,
+        "rich_days_tvl_ge_2p5m": 42,
+        "rich_days_tvl_ge_5m": 37,
+        "pct_rich_clear_250k": 97.67441860465117,
+        "error": null
+      },
+      {
+        "name": "sUSDe",
+        "chain_id": 9745,
+        "expiry": "2026-10-22",
+        "n_days": 125,
+        "median_gap_pp": 0.27482859763525713,
+        "max_tvl": 5581220.002817538,
+        "median_tvl": 5548002.426400254,
+        "rich_days": 63,
+        "rich_days_tvl_ge_2p5m": 57,
+        "rich_days_tvl_ge_5m": 16,
+        "pct_rich_clear_250k": 90.47619047619048,
+        "error": null
+      }
+    ]
+  }
+}

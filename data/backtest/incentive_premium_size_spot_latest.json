@@ -1,0 +1,11 @@
+{
+  "name": "incentive_premium_size_spot",
+  "fetched_at_utc": "2026-12-16T23:19:43Z",
+  "meta": {},
+  "data": {
+    "n_points": 34,
+    "n_points_clear_250k_10pct": 7,
+    "n_points_clear_500k_10pct": 0,
+    "median_points_liq": 225558.04273219383
+  }
+}
