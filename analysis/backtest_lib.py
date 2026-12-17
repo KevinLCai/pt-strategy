@@ -315,6 +315,33 @@ def _phi(z: float) -> float:
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
+def one_sample_ttest(x: pd.Series | list[float], mu: float = 0.0) -> dict[str, Any]:
+    """Two-sided one-sample t-test of mean(x) against ``mu`` (no scipy)."""
+    s = pd.to_numeric(pd.Series(x), errors="coerce").dropna()
+    n = len(s)
+    if n < 3:
+        return {"ok": False, "error": f"need n>=3; got {n}", "n": n}
+    mean = float(s.mean())
+    sd = float(s.std(ddof=1))
+    if sd == 0:
+        return {"ok": False, "error": "zero sd", "n": n, "mean": mean}
+    se = sd / math.sqrt(n)
+    t = (mean - mu) / se
+    df = float(n - 1)
+    p = _t_sf_two_sided(abs(t), df)
+    return {
+        "ok": True,
+        "n": n,
+        "mean": mean,
+        "sd": sd,
+        "mu": mu,
+        "t_stat": t,
+        "df": df,
+        "p_value_two_sided": p,
+        "significant_5pct": bool(p is not None and p < 0.05),
+    }
+
+
 def incentive_premium_tests(cross: pd.DataFrame, metric: str = "gap") -> dict[str, Any]:
     if cross.empty or metric not in cross.columns:
         return {"ok": False, "error": "empty cross-section"}
@@ -518,6 +545,366 @@ def dte_matched_points_flip(
     if not uplift.empty:
         cache_write_csv(f"points_flip_uplift_{name}_{chain_id}", uplift)
     return detail, uplift, histories
+
+
+def _clean_flip_side_history(
+    hist: pd.DataFrame,
+    *,
+    expiry: str,
+    has_points: bool,
+    max_implied: float,
+) -> pd.DataFrame:
+    """Attach DTE and drop near-expiry / absurd implied prints for a flip leg."""
+    if hist is None or hist.empty or "impliedApy" not in hist.columns:
+        return pd.DataFrame()
+    h = hist.copy()
+    h["impliedApy"] = pd.to_numeric(h["impliedApy"], errors="coerce")
+    h["underlyingApy"] = pd.to_numeric(h.get("underlyingApy"), errors="coerce")
+    h["gap"] = h["impliedApy"] - h["underlyingApy"]
+    expiry_key = str(expiry)[:10]
+    exp = datetime.fromisoformat(expiry_key).replace(tzinfo=timezone.utc)
+    h["timestamp"] = pd.to_datetime(h["timestamp"], utc=True)
+    h["dte"] = (exp - h["timestamp"]).dt.total_seconds() / 86400.0
+    h = h[(h["impliedApy"].between(-0.02, max_implied)) & (h["dte"] >= 14)].copy()
+    # Drop absurd gaps (bad underlying prints) so delta_gap is not dominated by a few days
+    h = h[h["gap"].notna() & (h["gap"].abs() <= max_implied)]
+    h["expiry"] = expiry_key
+    h["has_points"] = bool(has_points)
+    return h.reset_index(drop=True)
+
+
+def points_flip_direction_study(
+    flips: pd.DataFrame,
+    *,
+    direction: str,
+    min_days_per_bucket: int = 8,
+    max_implied: float = 0.45,
+    sess: requests.Session | None = None,
+) -> dict[str, Any]:
+    """Price every flip of one direction and test the APR / gap change.
+
+    ``direction`` is ``\"OFF→ON\"`` (introduce) or ``\"ON→OFF\"`` (remove).
+
+    For each flip × DTE bucket with ≥ ``min_days_per_bucket`` on *both* legs,
+    take the mean implied APR and mean gap on the points-on maturity and the
+    points-off maturity. The paired delta is points-on − points-off.
+
+    Tests (descriptive; flips are not i.i.d.):
+    - one-sample t-test of paired deltas against 0
+    - Welch + Mann–Whitney comparing the maturity-bucket means on vs off
+    """
+    sess = sess or _session()
+    if direction not in {"OFF→ON", "ON→OFF"}:
+        raise ValueError(f"direction must be OFF→ON or ON→OFF; got {direction!r}")
+    label = "introduce" if direction == "OFF→ON" else "remove"
+    empty = {
+        "ok": False,
+        "direction": direction,
+        "label": label,
+        "error": "no flips",
+        "pairs": pd.DataFrame(),
+        "summary": pd.DataFrame(),
+        "tests": {},
+        "failures": pd.DataFrame(),
+    }
+    if flips is None or flips.empty or "transition" not in flips.columns:
+        return empty
+
+    subset = flips.loc[flips["transition"] == direction].copy()
+    if subset.empty:
+        empty["error"] = f"no {direction} flips"
+        return empty
+
+    buckets = [(14, 60, "14-60"), (60, 120, "60-120"), (120, 200, "120-200"), (200, 400, "200-400")]
+    pair_rows: list[dict[str, Any]] = []
+    fail_rows: list[dict[str, Any]] = []
+    hist_cache: dict[tuple[int, str], pd.DataFrame] = {}
+
+    def _hist(chain_id: int, address: str) -> pd.DataFrame:
+        key = (int(chain_id), str(address).lower())
+        if key not in hist_cache:
+            try:
+                hist_cache[key] = fetch_market_history(int(chain_id), str(address), sess=sess)
+            except Exception as exc:  # noqa: BLE001
+                hist_cache[key] = pd.DataFrame({"error": [str(exc)]})
+            time.sleep(0.2)
+        return hist_cache[key]
+
+    for _, flip in subset.iterrows():
+        chain_id = int(flip["chain_id"])
+        name = str(flip["name"])
+        from_exp = str(flip["from_expiry"])[:10]
+        to_exp = str(flip["to_expiry"])[:10]
+        from_pts = bool(flip["from_points"])
+        to_pts = bool(flip["to_points"])
+        h_from_raw = _hist(chain_id, str(flip["from_address"]))
+        h_to_raw = _hist(chain_id, str(flip["to_address"]))
+        if "error" in h_from_raw.columns:
+            fail_rows.append(
+                {
+                    "name": name,
+                    "chain_id": chain_id,
+                    "from_expiry": from_exp,
+                    "to_expiry": to_exp,
+                    "error": f"from: {h_from_raw['error'].iloc[0]}",
+                }
+            )
+            continue
+        if "error" in h_to_raw.columns:
+            fail_rows.append(
+                {
+                    "name": name,
+                    "chain_id": chain_id,
+                    "from_expiry": from_exp,
+                    "to_expiry": to_exp,
+                    "error": f"to: {h_to_raw['error'].iloc[0]}",
+                }
+            )
+            continue
+        h_from = _clean_flip_side_history(
+            h_from_raw, expiry=from_exp, has_points=from_pts, max_implied=max_implied
+        )
+        h_to = _clean_flip_side_history(
+            h_to_raw, expiry=to_exp, has_points=to_pts, max_implied=max_implied
+        )
+        # Points-on vs points-off legs (direction decides which expiry is which)
+        if direction == "OFF→ON":
+            h_on, h_off = h_to, h_from
+            on_exp, off_exp = to_exp, from_exp
+        else:
+            h_on, h_off = h_from, h_to
+            on_exp, off_exp = from_exp, to_exp
+
+        n_pairs_this = 0
+        for lo, hi, lab in buckets:
+            on_sub = h_on[(h_on["dte"] >= lo) & (h_on["dte"] < hi)] if not h_on.empty else h_on
+            off_sub = h_off[(h_off["dte"] >= lo) & (h_off["dte"] < hi)] if not h_off.empty else h_off
+            if len(on_sub) < min_days_per_bucket or len(off_sub) < min_days_per_bucket:
+                continue
+            mean_on_i = float(on_sub["impliedApy"].mean())
+            mean_off_i = float(off_sub["impliedApy"].mean())
+            mean_on_g = float(on_sub["gap"].mean())
+            mean_off_g = float(off_sub["gap"].mean())
+            pair_rows.append(
+                {
+                    "direction": direction,
+                    "name": name,
+                    "chain_id": chain_id,
+                    "bucket": lab,
+                    "points_on_expiry": on_exp,
+                    "points_off_expiry": off_exp,
+                    "n_days_on": int(len(on_sub)),
+                    "n_days_off": int(len(off_sub)),
+                    "mean_implied_on": mean_on_i,
+                    "mean_implied_off": mean_off_i,
+                    "delta_implied": mean_on_i - mean_off_i,
+                    "mean_gap_on": mean_on_g,
+                    "mean_gap_off": mean_off_g,
+                    "delta_gap": mean_on_g - mean_off_g,
+                }
+            )
+            n_pairs_this += 1
+        if n_pairs_this == 0:
+            fail_rows.append(
+                {
+                    "name": name,
+                    "chain_id": chain_id,
+                    "from_expiry": from_exp,
+                    "to_expiry": to_exp,
+                    "error": (
+                        f"no shared DTE bucket with ≥{min_days_per_bucket} days "
+                        f"(on n={len(h_on)}, off n={len(h_off)})"
+                    ),
+                }
+            )
+
+    pairs = pd.DataFrame(pair_rows)
+    failures = pd.DataFrame(fail_rows)
+    if pairs.empty:
+        out = {
+            "ok": False,
+            "direction": direction,
+            "label": label,
+            "error": "no priced flip×bucket pairs",
+            "n_candidate_flips": int(len(subset)),
+            "n_priced_flips": 0,
+            "pairs": pairs,
+            "summary": pd.DataFrame(),
+            "tests": {},
+            "failures": failures,
+        }
+        cache_write(f"points_flip_{label}_study", out)
+        if not failures.empty:
+            cache_write_csv(f"points_flip_{label}_failures", failures)
+        return out
+
+    # Summary by bucket + overall
+    summary_rows = []
+    for bucket, g in list(pairs.groupby("bucket")) + [("all", pairs)]:
+        summary_rows.append(
+            {
+                "bucket": bucket,
+                "n_pairs": int(len(g)),
+                "n_flips": int(g["name"].nunique()),
+                "mean_delta_implied": float(g["delta_implied"].mean()),
+                "median_delta_implied": float(g["delta_implied"].median()),
+                "mean_delta_gap": float(g["delta_gap"].mean()),
+                "median_delta_gap": float(g["delta_gap"].median()),
+                "mean_implied_on": float(g["mean_implied_on"].mean()),
+                "mean_implied_off": float(g["mean_implied_off"].mean()),
+                "mean_gap_on": float(g["mean_gap_on"].mean()),
+                "mean_gap_off": float(g["mean_gap_off"].mean()),
+            }
+        )
+    summary = pd.DataFrame(summary_rows)
+
+    tests: dict[str, Any] = {}
+    for bucket, g in list(pairs.groupby("bucket")) + [("all", pairs)]:
+        key = str(bucket)
+        tests[key] = {
+            "delta_implied_one_sample_t": one_sample_ttest(g["delta_implied"], mu=0.0),
+            "delta_gap_one_sample_t": one_sample_ttest(g["delta_gap"], mu=0.0),
+            "implied_welch_on_vs_off": welch_ttest(g["mean_implied_on"], g["mean_implied_off"]),
+            "gap_welch_on_vs_off": welch_ttest(g["mean_gap_on"], g["mean_gap_off"]),
+            "implied_mann_whitney_on_vs_off": mann_whitney_u(
+                g["mean_implied_on"], g["mean_implied_off"]
+            ),
+            "gap_mann_whitney_on_vs_off": mann_whitney_u(g["mean_gap_on"], g["mean_gap_off"]),
+        }
+
+    out = {
+        "ok": True,
+        "direction": direction,
+        "label": label,
+        "n_candidate_flips": int(len(subset)),
+        "n_priced_flips": int(pairs[["name", "chain_id", "points_on_expiry"]].drop_duplicates().shape[0]),
+        "n_pairs": int(len(pairs)),
+        "pairs": pairs,
+        "summary": summary,
+        "tests": tests,
+        "failures": failures,
+        "caveat": (
+            "Unit = flip × DTE bucket (mean over days on each leg). "
+            "Delta = points-on − points-off. Flips are not i.i.d.; "
+            "p-values are descriptive. Pendle flags are current listings only."
+        ),
+    }
+    # JSON-safe cache (frames → records)
+    cache_write(
+        f"points_flip_{label}_study",
+        {
+            **{k: v for k, v in out.items() if k not in {"pairs", "summary", "failures"}},
+            "pairs": pairs.to_dict(orient="records"),
+            "summary": summary.to_dict(orient="records"),
+            "failures": failures.to_dict(orient="records") if not failures.empty else [],
+        },
+    )
+    cache_write_csv(f"points_flip_{label}_pairs", pairs)
+    cache_write_csv(f"points_flip_{label}_summary", summary)
+    if not failures.empty:
+        cache_write_csv(f"points_flip_{label}_failures", failures)
+    return out
+
+
+
+
+def format_flip_direction_markdown(study: dict[str, Any]) -> str:
+    """Human-readable Part B section for one introduce/remove study."""
+    label = study.get("label", "flip")
+    direction = study.get("direction", "")
+    title = "Incentives introduced (OFF→ON)" if label == "introduce" else "Incentives removed (ON→OFF)"
+    lines = [f"### {title}", ""]
+    if not study.get("ok"):
+        lines.append(f"_No priced pairs:_ {study.get('error', 'unknown')}.")
+        fails = study.get("failures")
+        if isinstance(fails, pd.DataFrame) and not fails.empty:
+            lines.append("")
+            lines.append(f"Failures: {len(fails)} flips could not be priced.")
+        return "\n".join(lines)
+
+    n_cand = study.get("n_candidate_flips")
+    n_priced = study.get("n_priced_flips")
+    n_pairs = study.get("n_pairs")
+    lines.append(
+        f"Candidate flips: **{n_cand}**. Priced: **{n_priced}** "
+        f"({n_pairs} flip × DTE-bucket pairs). "
+        f"Delta = points-on mean − points-off mean within the same days-to-expiry bucket."
+    )
+    lines.append("")
+    summary = study.get("summary")
+    if isinstance(summary, pd.DataFrame) and not summary.empty:
+        all_row = summary.loc[summary["bucket"].astype(str) == "all"]
+        if not all_row.empty:
+            r = all_row.iloc[0]
+            lines.append(
+                f"**All buckets:** mean Δ implied **{100 * float(r['mean_delta_implied']):+.2f}pp** "
+                f"(median {100 * float(r['median_delta_implied']):+.2f}pp); "
+                f"mean Δ gap **{100 * float(r['mean_delta_gap']):+.2f}pp** "
+                f"(median {100 * float(r['median_delta_gap']):+.2f}pp)."
+            )
+    tests = (study.get("tests") or {}).get("all") or {}
+    di = tests.get("delta_implied_one_sample_t") or {}
+    dg = tests.get("delta_gap_one_sample_t") or {}
+    wi = tests.get("implied_welch_on_vs_off") or {}
+    wg = tests.get("gap_welch_on_vs_off") or {}
+    mi = tests.get("implied_mann_whitney_on_vs_off") or {}
+    mg = tests.get("gap_mann_whitney_on_vs_off") or {}
+
+    def _p(v):
+        p = v.get("p_value_two_sided")
+        return f"{p:.4f}" if p is not None else "—"
+
+    def _sig(v):
+        return "yes" if v.get("significant_5pct") else "no"
+
+    lines.append("")
+    lines.append("**Significance (unit = flip × bucket; descriptive):**")
+    if di.get("ok"):
+        lines.append(
+            f"- One-sample t on Δ implied: mean **{100 * float(di['mean']):+.2f}pp**, "
+            f"p = **{_p(di)}**, sig@5% = **{_sig(di)}** (n={di.get('n')})."
+        )
+    else:
+        lines.append(f"- One-sample t on Δ implied: not available ({di.get('error', 'n/a')}).")
+    if dg.get("ok"):
+        lines.append(
+            f"- One-sample t on Δ gap: mean **{100 * float(dg['mean']):+.2f}pp**, "
+            f"p = **{_p(dg)}**, sig@5% = **{_sig(dg)}** (n={dg.get('n')})."
+        )
+    else:
+        lines.append(f"- One-sample t on Δ gap: not available ({dg.get('error', 'n/a')}).")
+    if wi.get("ok"):
+        lines.append(
+            f"- Welch implied on vs off: diff **{100 * float(wi['diff']):+.2f}pp**, "
+            f"p = **{_p(wi)}**, sig@5% = **{_sig(wi)}**."
+        )
+    if wg.get("ok"):
+        lines.append(
+            f"- Welch gap on vs off: diff **{100 * float(wg['diff']):+.2f}pp**, "
+            f"p = **{_p(wg)}**, sig@5% = **{_sig(wg)}**."
+        )
+    if mi.get("ok"):
+        lines.append(f"- Mann–Whitney implied on vs off: p = **{_p(mi)}**, sig@5% = **{_sig(mi)}**.")
+    if mg.get("ok"):
+        lines.append(f"- Mann–Whitney gap on vs off: p = **{_p(mg)}**, sig@5% = **{_sig(mg)}**.")
+    if study.get("caveat"):
+        lines.append("")
+        lines.append(f"_{study['caveat']}_")
+    return "\n".join(lines)
+
+
+def load_flip_direction_study(label: str) -> dict[str, Any] | None:
+    """Load a cached introduce/remove study (`label` = introduce|remove)."""
+    path = CACHE_DIR / f"points_flip_{label}_study_latest.json"
+    if not path.exists():
+        return None
+    raw = json.loads(path.read_text())
+    data = raw.get("data") or {}
+    out = dict(data)
+    for key in ("pairs", "summary", "failures"):
+        rows = out.get(key) or []
+        out[key] = pd.DataFrame(rows)
+    return out
 
 
 def _plottable_histories(histories: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:

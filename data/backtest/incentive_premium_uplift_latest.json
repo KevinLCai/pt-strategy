@@ -1,31 +1,31 @@
 {
   "name": "incentive_premium_uplift",
-  "fetched_at_utc": "2026-12-17T10:30:42Z",
+  "fetched_at_utc": "2026-12-17T21:54:03Z",
   "meta": {
-    "n_points": 12,
+    "n_points": 13,
     "n_no_points": 13
   },
   "data": [
     {
       "metric": "Implied APY (locked PT APR)",
-      "points_mean": 0.1383455245141575,
-      "no_points_mean": 0.05164916301341944,
-      "mean_uplift": 0.08669636150073806,
-      "points_median": 0.12179663863863588,
-      "no_points_median": 0.04542758427639426,
-      "median_uplift": 0.07636905436224162,
-      "n_points": 12,
+      "points_mean": 0.13748693573969123,
+      "no_points_mean": 0.05165711605599213,
+      "mean_uplift": 0.0858298196836991,
+      "points_median": 0.12823820414984155,
+      "no_points_median": 0.04596715538444274,
+      "median_uplift": 0.08227104876539881,
+      "n_points": 13,
       "n_no_points": 13
     },
     {
       "metric": "Gap (implied \u2212 underlying)",
-      "points_mean": 0.032771492901884934,
-      "no_points_mean": 0.005952696939817765,
-      "mean_uplift": 0.02681879596206717,
-      "points_median": 0.01883406774276819,
-      "no_points_median": -0.0010804918379373127,
-      "median_uplift": 0.019914559580705503,
-      "n_points": 12,
+      "points_mean": 0.04024634138196786,
+      "no_points_mean": 0.005735760436316016,
+      "mean_uplift": 0.03451058094565184,
+      "points_median": 0.020578909395388534,
+      "no_points_median": -0.001044019022501251,
+      "median_uplift": 0.021622928417889785,
+      "n_points": 13,
       "n_no_points": 13
     }
   ]

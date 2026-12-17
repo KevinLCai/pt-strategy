@@ -1,0 +1,419 @@
+{
+  "name": "points_flip_introduce_study",
+  "fetched_at_utc": "2026-12-17T21:49:45Z",
+  "meta": {},
+  "data": {
+    "ok": true,
+    "direction": "OFF\u2192ON",
+    "label": "introduce",
+    "n_candidate_flips": 5,
+    "n_priced_flips": 4,
+    "n_pairs": 7,
+    "tests": {
+      "14-60": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.040060727863769525,
+          "sd": 0.034716947028799405,
+          "mu": 0.0,
+          "t_stat": -1.9986554690618084,
+          "df": 2.0,
+          "p_value_two_sided": 0.18368650962500102,
+          "significant_5pct": false
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": 0.010153902542618358,
+          "sd": 0.04252699969733216,
+          "mu": 0.0,
+          "t_stat": 0.4135508082885304,
+          "df": 2.0,
+          "p_value_two_sided": 0.7193296510106432,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.0562566917731652,
+          "mean_no_points": 0.09631741963693473,
+          "diff": -0.040060727863769525,
+          "t_stat": -2.6462569918496857,
+          "df": 3.5987399596059166,
+          "p_value_two_sided": 0.06382923429029311,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.02963682092982235,
+          "mean_no_points": 0.01948291838720399,
+          "diff": 0.01015390254261836,
+          "t_stat": 0.5776064627906979,
+          "df": 3.999396767449667,
+          "p_value_two_sided": 0.5944892899433643,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 0.0,
+          "z": -1.9639610121239315,
+          "p_value_two_sided": 0.049534613435626706,
+          "significant_5pct": true
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 3.0,
+          "z": -0.6546536707079772,
+          "p_value_two_sided": 0.5126907602619235,
+          "significant_5pct": false
+        }
+      },
+      "200-400": {
+        "delta_implied_one_sample_t": {
+          "ok": false,
+          "error": "need n>=3; got 1",
+          "n": 1
+        },
+        "delta_gap_one_sample_t": {
+          "ok": false,
+          "error": "need n>=3; got 1",
+          "n": 1
+        },
+        "implied_welch_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3 each side; got 1, 1"
+        },
+        "gap_welch_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3 each side; got 1, 1"
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3; got 1,1"
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3; got 1,1"
+        }
+      },
+      "60-120": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.06837363157275256,
+          "sd": 0.042056764710605134,
+          "mu": 0.0,
+          "t_stat": -2.8158752723111915,
+          "df": 2.0,
+          "p_value_two_sided": 0.10637090416724367,
+          "significant_5pct": false
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.0035920206373667544,
+          "sd": 0.08254639297828772,
+          "mu": 0.0,
+          "t_stat": -0.07537049192920671,
+          "df": 2.0,
+          "p_value_two_sided": 0.9467805415537508,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.05678107741410917,
+          "mean_no_points": 0.12515470898686173,
+          "diff": -0.06837363157275256,
+          "t_stat": -2.5478860901791616,
+          "df": 3.345665919524542,
+          "p_value_two_sided": 0.07550971283438754,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.037040212851083686,
+          "mean_no_points": 0.040632233488450444,
+          "diff": -0.003592020637366758,
+          "t_stat": -0.09211632093552957,
+          "df": 3.7074911617886492,
+          "p_value_two_sided": 0.9313655620567993,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 1.0,
+          "z": -1.5275252316519468,
+          "p_value_two_sided": 0.12663045794761718,
+          "significant_5pct": false
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 3.0,
+          "z": -0.6546536707079772,
+          "p_value_two_sided": 0.5126907602619235,
+          "significant_5pct": false
+        }
+      },
+      "all": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 7,
+          "mean": -0.03812871554767773,
+          "sd": 0.05480530851106874,
+          "mu": 0.0,
+          "t_stat": -1.8406811655681707,
+          "df": 6.0,
+          "p_value_two_sided": 0.11526929102581084,
+          "significant_5pct": false
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 7,
+          "mean": 0.00335632725360237,
+          "sd": 0.05405023849783092,
+          "mu": 0.0,
+          "t_stat": 0.16429173077444698,
+          "df": 6.0,
+          "p_value_two_sided": 0.874896392832651,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "mean_points": 0.06571694043127924,
+          "mean_no_points": 0.10384565597895698,
+          "diff": -0.038128715547677744,
+          "t_stat": -2.2109329347733104,
+          "df": 11.900986709290954,
+          "p_value_two_sided": 0.04737800037559071,
+          "significant_5pct": true
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "mean_points": 0.038048993192897014,
+          "mean_no_points": 0.03469266593929465,
+          "diff": 0.0033563272536023675,
+          "t_stat": 0.18675812463738378,
+          "df": 11.38803959931797,
+          "p_value_two_sided": 0.8551358718121086,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "U": 9.0,
+          "z": -1.9805173514998136,
+          "p_value_two_sided": 0.04764542558436191,
+          "significant_5pct": true
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "U": 19.0,
+          "z": -0.7027642214999339,
+          "p_value_two_sided": 0.48220269762779067,
+          "significant_5pct": false
+        }
+      }
+    },
+    "caveat": "Unit = flip \u00d7 DTE bucket (mean over days on each leg). Delta = points-on \u2212 points-off. Flips are not i.i.d.; p-values are descriptive. Pendle flags are current listings only.",
+    "pairs": [
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USD3",
+        "chain_id": 1,
+        "bucket": "200-400",
+        "points_on_expiry": "2027-07-15",
+        "points_off_expiry": "2026-12-17",
+        "n_days_on": 21,
+        "n_days_off": 13,
+        "mean_implied_on": 0.12090527545713158,
+        "mean_implied_off": 0.06250320598130948,
+        "delta_implied": 0.05840206947582209,
+        "mean_gap_on": 0.066311851007561,
+        "mean_gap_off": 0.06250320594809922,
+        "delta_gap": 0.003808645059461782
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USDS",
+        "chain_id": 1,
+        "bucket": "14-60",
+        "points_on_expiry": "2025-08-14",
+        "points_off_expiry": "2025-03-27",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.052681987280396976,
+        "mean_implied_off": 0.10873485241007401,
+        "delta_implied": -0.05605286512967703,
+        "mean_gap_on": 0.052681987280396976,
+        "mean_gap_off": 9.314747052049329e-05,
+        "delta_gap": 0.052588839809876484
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USDS",
+        "chain_id": 1,
+        "bucket": "60-120",
+        "points_on_expiry": "2025-08-14",
+        "points_off_expiry": "2025-03-27",
+        "n_days_on": 34,
+        "n_days_off": 60,
+        "mean_implied_on": 0.08377735941677873,
+        "mean_implied_off": 0.14752496725539768,
+        "delta_implied": -0.06374760783861895,
+        "mean_gap_on": 0.08377735941677873,
+        "mean_gap_off": 0.01037386701085709,
+        "delta_gap": 0.07340349240592164
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "vkHYPE",
+        "chain_id": 999,
+        "bucket": "14-60",
+        "points_on_expiry": "2026-03-19",
+        "points_off_expiry": "2025-11-13",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.03685505402636487,
+        "mean_implied_off": 0.10075452235432684,
+        "delta_implied": -0.06389946832796198,
+        "mean_gap_on": 0.010397787473415373,
+        "mean_gap_off": 0.04286235301771774,
+        "delta_gap": -0.03246456554430237
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "vkHYPE",
+        "chain_id": 999,
+        "bucket": "60-120",
+        "points_on_expiry": "2026-03-19",
+        "points_off_expiry": "2025-11-13",
+        "n_days_on": 60,
+        "n_days_off": 34,
+        "mean_implied_on": 0.03580640864092707,
+        "mean_implied_off": 0.14835856755866245,
+        "delta_implied": -0.11255215891773537,
+        "mean_gap_on": 0.012286808639083073,
+        "mean_gap_off": 0.10303534885395596,
+        "delta_gap": -0.09074854021487289
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "xHYPE",
+        "chain_id": 999,
+        "bucket": "14-60",
+        "points_on_expiry": "2026-05-28",
+        "points_off_expiry": "2026-02-26",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.07923303401273377,
+        "mean_implied_off": 0.07946288414640333,
+        "delta_implied": -0.0002298501336695652,
+        "mean_gap_on": 0.02583068803565469,
+        "mean_gap_off": 0.015493254673373735,
+        "delta_gap": 0.010337433362280954
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "xHYPE",
+        "chain_id": 999,
+        "bucket": "60-120",
+        "points_on_expiry": "2026-05-28",
+        "points_off_expiry": "2026-02-26",
+        "n_days_on": 28,
+        "n_days_off": 28,
+        "mean_implied_on": 0.0507594641846217,
+        "mean_implied_off": 0.07958059214652503,
+        "delta_implied": -0.028821127961903337,
+        "mean_gap_on": 0.015056470497389254,
+        "mean_gap_off": 0.008487484600538275,
+        "delta_gap": 0.006568985896850978
+      }
+    ],
+    "summary": [
+      {
+        "bucket": "14-60",
+        "n_pairs": 3,
+        "n_flips": 3,
+        "mean_delta_implied": -0.040060727863769525,
+        "median_delta_implied": -0.05605286512967703,
+        "mean_delta_gap": 0.010153902542618358,
+        "median_delta_gap": 0.010337433362280954,
+        "mean_implied_on": 0.0562566917731652,
+        "mean_implied_off": 0.09631741963693473,
+        "mean_gap_on": 0.02963682092982235,
+        "mean_gap_off": 0.01948291838720399
+      },
+      {
+        "bucket": "200-400",
+        "n_pairs": 1,
+        "n_flips": 1,
+        "mean_delta_implied": 0.05840206947582209,
+        "median_delta_implied": 0.05840206947582209,
+        "mean_delta_gap": 0.003808645059461782,
+        "median_delta_gap": 0.003808645059461782,
+        "mean_implied_on": 0.12090527545713158,
+        "mean_implied_off": 0.06250320598130948,
+        "mean_gap_on": 0.066311851007561,
+        "mean_gap_off": 0.06250320594809922
+      },
+      {
+        "bucket": "60-120",
+        "n_pairs": 3,
+        "n_flips": 3,
+        "mean_delta_implied": -0.06837363157275256,
+        "median_delta_implied": -0.06374760783861895,
+        "mean_delta_gap": -0.0035920206373667544,
+        "median_delta_gap": 0.006568985896850978,
+        "mean_implied_on": 0.05678107741410917,
+        "mean_implied_off": 0.12515470898686173,
+        "mean_gap_on": 0.037040212851083686,
+        "mean_gap_off": 0.040632233488450444
+      },
+      {
+        "bucket": "all",
+        "n_pairs": 7,
+        "n_flips": 4,
+        "mean_delta_implied": -0.03812871554767773,
+        "median_delta_implied": -0.05605286512967703,
+        "mean_delta_gap": 0.00335632725360237,
+        "median_delta_gap": 0.006568985896850978,
+        "mean_implied_on": 0.06571694043127924,
+        "mean_implied_off": 0.10384565597895698,
+        "mean_gap_on": 0.038048993192897014,
+        "mean_gap_off": 0.03469266593929465
+      }
+    ],
+    "failures": [
+      {
+        "name": "USDe",
+        "chain_id": 1,
+        "from_expiry": "2024-04-04",
+        "to_expiry": "2024-07-25",
+        "error": "no shared DTE bucket with \u22658 days (on n=83, off n=0)"
+      }
+    ]
+  }
+}

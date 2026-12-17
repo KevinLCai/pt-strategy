@@ -1,0 +1,2 @@
+name,chain_id,from_expiry,to_expiry,error
+USDe,1,2024-04-04,2024-07-25,"no shared DTE bucket with ≥8 days (on n=83, off n=0)"

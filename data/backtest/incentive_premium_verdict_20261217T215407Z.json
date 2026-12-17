@@ -1,0 +1,24 @@
+{
+  "name": "incentive_premium_verdict",
+  "fetched_at_utc": "2026-12-17T21:54:07Z",
+  "meta": {},
+  "data": {
+    "part_a": {
+      "implied_uplift_pp": 8.58298196836991,
+      "gap_uplift_pp": 3.451058094565184,
+      "welch_p_gap": 0.028457451477792352,
+      "mann_whitney_p_gap": 0.005192030080108712,
+      "significant_5pct": true,
+      "boot_gap_ci95": [
+        0.8197331440575434,
+        6.14564895264208
+      ]
+    },
+    "part_b": {
+      "susde_bucket": "all",
+      "susde_implied_uplift_pp": 1.5909682515580024,
+      "susde_gap_uplift_pp": 1.9297206916717602
+    },
+    "decision": "**Association support from A; no causal step from B.** Points markets are richer in today's cross-section (A). Same-name introduce/remove checks (B) do not show a clean premium step at the flag change. Use A as a descriptive screen; do not underwrite on programme introduction or removal alone."
+  }
+}
