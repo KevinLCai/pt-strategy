@@ -1,36 +1,36 @@
 {
   "name": "incentive_premium_tests",
-  "fetched_at_utc": "2026-12-17T21:54:03Z",
+  "fetched_at_utc": "2026-12-20T22:12:10Z",
   "meta": {},
   "data": {
     "metric": "gap",
     "summary": {
       "n_points": 8,
       "n_no_points": 5,
-      "mean_points": 0.027741633521287196,
-      "mean_no_points": 0.00015212522996200378,
-      "median_points": 0.01742102725949901,
-      "median_no_points": -0.001044019022501251
+      "mean_points": 0.026964938430719565,
+      "mean_no_points": -0.0016160328149888478,
+      "median_points": 0.012799039533736734,
+      "median_no_points": -0.0054390743477017445
     },
     "welch_t": {
       "ok": true,
       "n_points": 8,
       "n_no_points": 5,
-      "mean_points": 0.027741633521287196,
-      "mean_no_points": 0.00015212522996200378,
-      "diff": 0.027589508291325192,
-      "t_stat": 2.0837753730252664,
-      "df": 8.264945167681345,
-      "p_value_two_sided": 0.0695882809399073,
+      "mean_points": 0.026964938430719565,
+      "mean_no_points": -0.0016160328149888478,
+      "diff": 0.028580971245708412,
+      "t_stat": 2.1481532516062143,
+      "df": 8.431872902005813,
+      "p_value_two_sided": 0.06223124523009638,
       "significant_5pct": false
     },
     "mann_whitney": {
       "ok": true,
       "n_points": 8,
       "n_no_points": 5,
-      "U": 6.0,
-      "z": -2.04939015319192,
-      "p_value_two_sided": 0.040423979336908555,
+      "U": 4.0,
+      "z": -2.3421601750764798,
+      "p_value_two_sided": 0.01917248475522304,
       "significant_5pct": true
     },
     "caveat": "Cross-section is one snapshot; markets are not i.i.d. Treat p-values as descriptive, not definitive causal proof."

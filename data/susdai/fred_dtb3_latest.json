@@ -1,6 +1,6 @@
 {
   "name": "fred_dtb3",
-  "fetched_at_utc": "2026-12-17T10:58:09Z",
+  "fetched_at_utc": "2026-12-19T03:01:18Z",
   "meta": {
     "source": "https://query1.finance.yahoo.com/v8/finance/chart/%5EIRX",
     "fallback": true
@@ -8,9 +8,9 @@
   "data": {
     "series": "IRX_13W_TBILL",
     "source_kind": "yahoo_irx_fallback",
-    "date": "2026-12-16",
-    "rate_pct": 4.275000095367432,
-    "rate_decimal": 0.042750000953674316,
+    "date": "2026-12-18",
+    "rate_pct": 4.289999961853027,
+    "rate_decimal": 0.04289999961853028,
     "note": "FRED DTB3 unreachable; using Yahoo ^IRX (13-week T-bill discount) as risk-free proxy. Prefer FRED when available.",
     "fred_errors": [
       "FRED DTB3: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=25)"

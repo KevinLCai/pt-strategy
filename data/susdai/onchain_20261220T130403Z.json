@@ -1,0 +1,57 @@
+{
+  "name": "onchain",
+  "fetched_at_utc": "2026-12-20T13:04:03Z",
+  "meta": {
+    "source": "arbitrum eth_call"
+  },
+  "data": {
+    "susdai_total_supply": 117843212.91000186,
+    "susdai_total_shares": 369628649.29481345,
+    "susdai_bridged_supply": 251714001.769119,
+    "usdai_total_supply_arbitrum": 65211204.72747396,
+    "vault": {
+      "nav": 419070249.2458806,
+      "balances": [
+        48330488.77774579,
+        375877.628728696
+      ],
+      "loan_router_balances": [
+        202231398.63750294,
+        1054860.2127175045
+      ],
+      "deposit_timelock_balance": 167145244.1,
+      "deposit_share_price": 1.13376019699699,
+      "redemption_share_price": 1.1299910460863258,
+      "redemption_queue_info": [
+        3758,
+        3728,
+        3758,
+        71434615692552055974460,
+        375877628728696047726929
+      ],
+      "redemption_timestamp": 1798696800
+    },
+    "susdai_decimals": 18,
+    "total_assets_usdai": 419070236.31948185,
+    "nav_per_share": 1.133760162025678,
+    "sy_susdai_balance": 23977411.18397259,
+    "pendle_share_of_supply": 0.06486891973800538,
+    "idle_usdai_in_vault": 48330488.77774579,
+    "pt_total_supply": 25214895.99101923,
+    "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+    "erc7540": {
+      "readable": true,
+      "notes": [
+        "pendingRedeemRequest(0,0x0)=0.0",
+        "claimableRedeemRequest(0,0x0)=0.0",
+        "pendingDepositRequest: not readable ({'code': 3, 'message': 'execution reverted', 'data': '0x'})",
+        "claimableDepositRequest: not readable (403 Client Error: Forbidden for url: https://1rpc.io/arb)"
+      ],
+      "views": {
+        "pendingRedeemRequest": 0.0,
+        "claimableRedeemRequest": 0.0
+      },
+      "operational_queue": "USD.AI / sUSDai unstake uses rolling 30-day windows. On-chain ERC-7540 redeem/deposit request views were probed with requestId=0 and zero controller (aggregate backlog may need issuer indexer)."
+    }
+  }
+}

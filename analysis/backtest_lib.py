@@ -573,6 +573,50 @@ def _clean_flip_side_history(
     return h.reset_index(drop=True)
 
 
+FLIP_METRICS = ("implied", "underlying", "gap")
+NONZERO_UNDERLYING_KEY = "all_nonzero_underlying"
+
+
+def _flip_summary_and_tests(pairs: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Per-bucket + pooled summary and tests for implied, underlying and gap deltas.
+
+    Adds a pooled robustness group that keeps only pairs with no 0% underlying
+    days on either leg.
+    """
+    groups: list[tuple[str, pd.DataFrame]] = [(str(b), g) for b, g in pairs.groupby("bucket")]
+    groups.append(("all", pairs))
+    if {"zero_underlying_days_on", "zero_underlying_days_off"} <= set(pairs.columns):
+        clean = pairs.loc[
+            (pairs["zero_underlying_days_on"] == 0) & (pairs["zero_underlying_days_off"] == 0)
+        ]
+        if not clean.empty:
+            groups.append((NONZERO_UNDERLYING_KEY, clean))
+
+    summary_rows = []
+    tests: dict[str, Any] = {}
+    for key, g in groups:
+        row: dict[str, Any] = {
+            "bucket": key,
+            "n_pairs": int(len(g)),
+            "n_flips": int(g["name"].nunique()),
+        }
+        t: dict[str, Any] = {}
+        for m in FLIP_METRICS:
+            on, off, d = f"mean_{m}_on", f"mean_{m}_off", f"delta_{m}"
+            if d not in g.columns:
+                continue
+            row[f"mean_delta_{m}"] = float(g[d].mean())
+            row[f"median_delta_{m}"] = float(g[d].median())
+            row[f"mean_{m}_on"] = float(g[on].mean())
+            row[f"mean_{m}_off"] = float(g[off].mean())
+            t[f"delta_{m}_one_sample_t"] = one_sample_ttest(g[d], mu=0.0)
+            t[f"{m}_welch_on_vs_off"] = welch_ttest(g[on], g[off])
+            t[f"{m}_mann_whitney_on_vs_off"] = mann_whitney_u(g[on], g[off])
+        summary_rows.append(row)
+        tests[key] = t
+    return pd.DataFrame(summary_rows), tests
+
+
 def points_flip_direction_study(
     flips: pd.DataFrame,
     *,
@@ -586,8 +630,9 @@ def points_flip_direction_study(
     ``direction`` is ``\"OFF→ON\"`` (introduce) or ``\"ON→OFF\"`` (remove).
 
     For each flip × DTE bucket with ≥ ``min_days_per_bucket`` on *both* legs,
-    take the mean implied APR and mean gap on the points-on maturity and the
-    points-off maturity. The paired delta is points-on − points-off.
+    take the mean implied APR, mean underlying APY and mean gap on the
+    points-on maturity and the points-off maturity. The paired delta is
+    points-on − points-off, so Δ implied = Δ underlying + Δ gap.
 
     Tests (descriptive; flips are not i.i.d.):
     - one-sample t-test of paired deltas against 0
@@ -685,6 +730,8 @@ def points_flip_direction_study(
             mean_off_i = float(off_sub["impliedApy"].mean())
             mean_on_g = float(on_sub["gap"].mean())
             mean_off_g = float(off_sub["gap"].mean())
+            mean_on_u = float(on_sub["underlyingApy"].mean())
+            mean_off_u = float(off_sub["underlyingApy"].mean())
             pair_rows.append(
                 {
                     "direction": direction,
@@ -698,6 +745,12 @@ def points_flip_direction_study(
                     "mean_implied_on": mean_on_i,
                     "mean_implied_off": mean_off_i,
                     "delta_implied": mean_on_i - mean_off_i,
+                    "mean_underlying_on": mean_on_u,
+                    "mean_underlying_off": mean_off_u,
+                    "delta_underlying": mean_on_u - mean_off_u,
+                    # Pendle prints 0% underlying for non-yielding tokens and during feed gaps
+                    "zero_underlying_days_on": int((on_sub["underlyingApy"] == 0).sum()),
+                    "zero_underlying_days_off": int((off_sub["underlyingApy"] == 0).sum()),
                     "mean_gap_on": mean_on_g,
                     "mean_gap_off": mean_off_g,
                     "delta_gap": mean_on_g - mean_off_g,
@@ -738,39 +791,7 @@ def points_flip_direction_study(
             cache_write_csv(f"points_flip_{label}_failures", failures)
         return out
 
-    # Summary by bucket + overall
-    summary_rows = []
-    for bucket, g in list(pairs.groupby("bucket")) + [("all", pairs)]:
-        summary_rows.append(
-            {
-                "bucket": bucket,
-                "n_pairs": int(len(g)),
-                "n_flips": int(g["name"].nunique()),
-                "mean_delta_implied": float(g["delta_implied"].mean()),
-                "median_delta_implied": float(g["delta_implied"].median()),
-                "mean_delta_gap": float(g["delta_gap"].mean()),
-                "median_delta_gap": float(g["delta_gap"].median()),
-                "mean_implied_on": float(g["mean_implied_on"].mean()),
-                "mean_implied_off": float(g["mean_implied_off"].mean()),
-                "mean_gap_on": float(g["mean_gap_on"].mean()),
-                "mean_gap_off": float(g["mean_gap_off"].mean()),
-            }
-        )
-    summary = pd.DataFrame(summary_rows)
-
-    tests: dict[str, Any] = {}
-    for bucket, g in list(pairs.groupby("bucket")) + [("all", pairs)]:
-        key = str(bucket)
-        tests[key] = {
-            "delta_implied_one_sample_t": one_sample_ttest(g["delta_implied"], mu=0.0),
-            "delta_gap_one_sample_t": one_sample_ttest(g["delta_gap"], mu=0.0),
-            "implied_welch_on_vs_off": welch_ttest(g["mean_implied_on"], g["mean_implied_off"]),
-            "gap_welch_on_vs_off": welch_ttest(g["mean_gap_on"], g["mean_gap_off"]),
-            "implied_mann_whitney_on_vs_off": mann_whitney_u(
-                g["mean_implied_on"], g["mean_implied_off"]
-            ),
-            "gap_mann_whitney_on_vs_off": mann_whitney_u(g["mean_gap_on"], g["mean_gap_off"]),
-        }
+    summary, tests = _flip_summary_and_tests(pairs)
 
     out = {
         "ok": True,
@@ -832,23 +853,7 @@ def format_flip_direction_markdown(study: dict[str, Any]) -> str:
     )
     lines.append("")
     summary = study.get("summary")
-    if isinstance(summary, pd.DataFrame) and not summary.empty:
-        all_row = summary.loc[summary["bucket"].astype(str) == "all"]
-        if not all_row.empty:
-            r = all_row.iloc[0]
-            lines.append(
-                f"**All buckets:** mean Δ implied **{100 * float(r['mean_delta_implied']):+.2f}pp** "
-                f"(median {100 * float(r['median_delta_implied']):+.2f}pp); "
-                f"mean Δ gap **{100 * float(r['mean_delta_gap']):+.2f}pp** "
-                f"(median {100 * float(r['median_delta_gap']):+.2f}pp)."
-            )
-    tests = (study.get("tests") or {}).get("all") or {}
-    di = tests.get("delta_implied_one_sample_t") or {}
-    dg = tests.get("delta_gap_one_sample_t") or {}
-    wi = tests.get("implied_welch_on_vs_off") or {}
-    wg = tests.get("gap_welch_on_vs_off") or {}
-    mi = tests.get("implied_mann_whitney_on_vs_off") or {}
-    mg = tests.get("gap_mann_whitney_on_vs_off") or {}
+    all_tests = study.get("tests") or {}
 
     def _p(v):
         p = v.get("p_value_two_sided")
@@ -857,36 +862,76 @@ def format_flip_direction_markdown(study: dict[str, Any]) -> str:
     def _sig(v):
         return "yes" if v.get("significant_5pct") else "no"
 
+    def _row(key):
+        if not isinstance(summary, pd.DataFrame) or summary.empty:
+            return None
+        hit = summary.loc[summary["bucket"].astype(str) == key]
+        return None if hit.empty else hit.iloc[0]
+
+    r = _row("all")
+    if r is not None:
+        parts = []
+        for m in FLIP_METRICS:
+            if f"mean_delta_{m}" in r.index and pd.notna(r[f"mean_delta_{m}"]):
+                parts.append(
+                    f"mean Δ {m} **{100 * float(r[f'mean_delta_{m}']):+.2f}pp** "
+                    f"(median {100 * float(r[f'median_delta_{m}']):+.2f}pp)"
+                )
+        lines.append("**All buckets:** " + "; ".join(parts) + ".")
+        if "mean_delta_underlying" in r.index and pd.notna(r["mean_delta_underlying"]):
+            lines.append("")
+            lines.append(
+                f"Decomposition: Δ implied {100 * float(r['mean_delta_implied']):+.2f}pp = "
+                f"Δ underlying {100 * float(r['mean_delta_underlying']):+.2f}pp + "
+                f"Δ gap {100 * float(r['mean_delta_gap']):+.2f}pp. "
+                f"Underlying averages {100 * float(r['mean_underlying_on']):.2f}% on the points-on "
+                f"maturity vs {100 * float(r['mean_underlying_off']):.2f}% on the points-off maturity."
+            )
+
+    tests = all_tests.get("all") or {}
     lines.append("")
     lines.append("**Significance (unit = flip × bucket; descriptive):**")
-    if di.get("ok"):
-        lines.append(
-            f"- One-sample t on Δ implied: mean **{100 * float(di['mean']):+.2f}pp**, "
-            f"p = **{_p(di)}**, sig@5% = **{_sig(di)}** (n={di.get('n')})."
-        )
-    else:
-        lines.append(f"- One-sample t on Δ implied: not available ({di.get('error', 'n/a')}).")
-    if dg.get("ok"):
-        lines.append(
-            f"- One-sample t on Δ gap: mean **{100 * float(dg['mean']):+.2f}pp**, "
-            f"p = **{_p(dg)}**, sig@5% = **{_sig(dg)}** (n={dg.get('n')})."
-        )
-    else:
-        lines.append(f"- One-sample t on Δ gap: not available ({dg.get('error', 'n/a')}).")
-    if wi.get("ok"):
-        lines.append(
-            f"- Welch implied on vs off: diff **{100 * float(wi['diff']):+.2f}pp**, "
-            f"p = **{_p(wi)}**, sig@5% = **{_sig(wi)}**."
-        )
-    if wg.get("ok"):
-        lines.append(
-            f"- Welch gap on vs off: diff **{100 * float(wg['diff']):+.2f}pp**, "
-            f"p = **{_p(wg)}**, sig@5% = **{_sig(wg)}**."
-        )
-    if mi.get("ok"):
-        lines.append(f"- Mann–Whitney implied on vs off: p = **{_p(mi)}**, sig@5% = **{_sig(mi)}**.")
-    if mg.get("ok"):
-        lines.append(f"- Mann–Whitney gap on vs off: p = **{_p(mg)}**, sig@5% = **{_sig(mg)}**.")
+    for m in FLIP_METRICS:
+        d = tests.get(f"delta_{m}_one_sample_t") or {}
+        w = tests.get(f"{m}_welch_on_vs_off") or {}
+        mw = tests.get(f"{m}_mann_whitney_on_vs_off") or {}
+        if not d:
+            continue
+        if d.get("ok"):
+            lines.append(
+                f"- Δ {m}: one-sample t mean **{100 * float(d['mean']):+.2f}pp**, "
+                f"p = **{_p(d)}**, sig@5% = **{_sig(d)}** (n={d.get('n')}); "
+                f"Welch on vs off p = **{_p(w)}**; Mann–Whitney p = **{_p(mw)}**."
+            )
+        else:
+            lines.append(f"- Δ {m}: not available ({d.get('error', 'n/a')}).")
+
+    rc = _row(NONZERO_UNDERLYING_KEY)
+    tc = all_tests.get(NONZERO_UNDERLYING_KEY) or {}
+    if r is not None and "n_pairs" in r.index:
+        n_zero = int(r["n_pairs"]) - (int(rc["n_pairs"]) if rc is not None else 0)
+        lines.append("")
+        if n_zero == 0:
+            lines.append("All pairs have a non-zero underlying print on every day.")
+        elif rc is None:
+            lines.append(
+                f"Every pair has at least one day where Pendle prints 0% underlying; "
+                f"no non-zero robustness subset."
+            )
+        else:
+            parts = []
+            for m in FLIP_METRICS:
+                d = tc.get(f"delta_{m}_one_sample_t") or {}
+                if d.get("ok"):
+                    parts.append(
+                        f"Δ {m} **{100 * float(d['mean']):+.2f}pp** (p = {_p(d)})"
+                    )
+            lines.append(
+                f"**Robustness, non-zero underlying only:** {n_zero} of {int(r['n_pairs'])} pairs "
+                f"have days where Pendle prints 0% underlying (non-yielding tokens or feed gaps), "
+                f"which inflates the gap on that leg. Excluding them leaves "
+                f"{int(rc['n_pairs'])} pairs: " + "; ".join(parts) + "."
+            )
     if study.get("caveat"):
         lines.append("")
         lines.append(f"_{study['caveat']}_")

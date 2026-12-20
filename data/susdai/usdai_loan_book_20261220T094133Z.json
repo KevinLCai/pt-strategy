@@ -1,0 +1,846 @@
+{
+  "name": "usdai_loan_book",
+  "fetched_at_utc": "2026-12-20T09:41:33Z",
+  "meta": {
+    "app": "https://app.usd.ai/loans?tab=explore",
+    "sources": {
+      "tvl": "https://api.usd.ai/usdai/dashboard/tvl",
+      "current_apy": "https://api.usd.ai/usdai/dashboard/current-apy",
+      "expected_apy": "https://api.usd.ai/usdai/dashboard/expected-apy"
+    }
+  },
+  "data": {
+    "tvl": {
+      "tvl": 436016394.0803299,
+      "usdaiTvl": 16958229.028585672,
+      "sUsdaiTvl": 419058165.0517442,
+      "mintedUsdai": 436016394.0803299,
+      "stablecoinReserves": 65926046.795836,
+      "loansReserves": 369324167.09142125,
+      "updatedAt": "2026-12-20T09:00:00.000Z"
+    },
+    "current_apy": {
+      "result": 9.06,
+      "grossApyBuckets": {
+        "reserves": 0.71,
+        "visibleLoans": 5.7,
+        "escrow": 2.65,
+        "otherLoans": 0
+      },
+      "grossApyByBucket": {
+        "stablecoins": 0.71,
+        "active": 5.7,
+        "escrowed": 2.65
+      }
+    },
+    "expected_apy": {
+      "result": {
+        "projectedApy": 10.917784930177108,
+        "newDealsCapital": 233784993.76928565,
+        "detailedDeals": [
+          {
+            "documentId": "26472cfd-c262-44d6-b0c2-9ccd66dac867",
+            "type": "DEAL",
+            "name": "H200 [75]",
+            "chain": 42161,
+            "borrower": "0xface2313fe9f1dfbc794a9367b470390fb745f82",
+            "stage": 4,
+            "locationName": "MO, USA",
+            "locationLongitude": -94,
+            "locationLatitude": 39,
+            "amount": "15484746872887539756940350",
+            "remainingAmount": "13138573104268215551343330",
+            "totalAmount": "15484746872887539756940350",
+            "totalRemainingAmount": "13138573104268215551343330",
+            "term": 88128000,
+            "apr": 11.97945205386332,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "H200",
+                "percentage": 100,
+                "count": 75
+              }
+            ],
+            "dealYield": 1376850.4690235693,
+            "contributionToApy": 0.37764529564029387
+          },
+          {
+            "documentId": "e8b74f1a-da9b-4317-ae35-07d46fd43c13",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0xe12f591502ad38b5fcdb15cd3023982aeeafc5b6",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "68966666663049317754615",
+            "remainingAmount": "56035416663727570675629",
+            "totalAmount": "68966666663049317754615",
+            "totalRemainingAmount": "56035416663727570675629",
+            "term": 82944000,
+            "apr": 13.47947430083586,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [4]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6712.74833859754,
+            "contributionToApy": 0.001841186016871062
+          },
+          {
+            "documentId": "9405f9b0-cd01-4396-9013-168535f9f62b",
+            "type": "DEAL",
+            "name": "B300 [72]",
+            "chain": 42161,
+            "borrower": "0xd938f18f9b1f067e33da1c82150772f5bbdac35c",
+            "stage": 4,
+            "locationName": "WA, USA",
+            "locationLongitude": -117,
+            "locationLatitude": 48,
+            "amount": "25331552490040361260520906",
+            "remainingAmount": "20861278521209709273370160",
+            "totalAmount": "25331552490040361260520906",
+            "totalRemainingAmount": "20861278521209709273370160",
+            "term": 88128000,
+            "apr": 9.979452052839342,
+            "offTake": 0,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 100,
+                "count": 72
+              }
+            ],
+            "dealYield": 1768922.1098152495,
+            "contributionToApy": 0.4851834880802853
+          },
+          {
+            "documentId": "7681d15b-b0ed-4199-8d3a-1935346aa7b2",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0x93673ffb00971eefbdac72683145950a5b32d303",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "68966666663049317754615",
+            "remainingAmount": "56035416663727570675629",
+            "totalAmount": "68966666663049317754615",
+            "totalRemainingAmount": "56035416663727570675629",
+            "term": 82944000,
+            "apr": 13.47947430083586,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [4]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6712.74833859754,
+            "contributionToApy": 0.001841186016871062
+          },
+          {
+            "documentId": "426919e9-3bea-4a7f-ba6f-ffb28d2f07a4",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0xca6c3113733368d4e81e6e606b6d1b6696d1eb33",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "68966666662015659304069",
+            "remainingAmount": "56035416662887723184557",
+            "totalAmount": "68966666662015659304069",
+            "totalRemainingAmount": "56035416662887723184557",
+            "term": 82944000,
+            "apr": 13.47947430083586,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [4]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6712.748338496931,
+            "contributionToApy": 0.0018411860168434664
+          },
+          {
+            "documentId": "11ac9b68-6bce-4938-ab1b-84f7183da7f1",
+            "type": "DEAL",
+            "name": "B200 [8]",
+            "chain": 42161,
+            "borrower": "0x2f258acd6f59ae983bfa3655ea0ea2604775b34d",
+            "stage": 4,
+            "locationName": "France",
+            "locationLongitude": 5,
+            "locationLatitude": 46,
+            "amount": "1836639864409617888351031",
+            "remainingAmount": "1540407628214518228939576",
+            "totalAmount": "1977919853979588495147265",
+            "totalRemainingAmount": "1658900522692558092704160",
+            "term": 80352000,
+            "apr": 14.9999999950656,
+            "offTake": 0,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 8
+              }
+            ],
+            "dealYield": 207955.02973295012,
+            "contributionToApy": 0.05703832075467134
+          },
+          {
+            "documentId": "15643b8e-babe-4734-b0ef-005136a8e881",
+            "type": "DEAL",
+            "name": "B300 [130]",
+            "chain": 42161,
+            "borrower": "0x1c5d1e513d94fee11e169567518ce8b49425ac1f",
+            "stage": 4,
+            "locationName": "OH, USA",
+            "locationLongitude": -83,
+            "locationLatitude": 40,
+            "amount": "54404473450000000000000000",
+            "remainingAmount": "51382002702777777777777778",
+            "totalAmount": "54404473450000000000000000",
+            "totalRemainingAmount": "51382002702777777777777778",
+            "term": 94608000,
+            "apr": 9.9999999980448,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 100,
+                "count": 130
+              }
+            ],
+            "dealYield": 4367470.22873149,
+            "contributionToApy": 1.1979184543541386
+          },
+          {
+            "documentId": "39784b8e-5d19-4b43-86ed-681634f508da",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0xace68ba6bec7665e4f698d39184ee5ee5d278de5",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "68966666663049317754615",
+            "remainingAmount": "56035416663727570675629",
+            "totalAmount": "68966666663049317754615",
+            "totalRemainingAmount": "56035416663727570675629",
+            "term": 82944000,
+            "apr": 13.47947430083586,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [4]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6712.74833859754,
+            "contributionToApy": 0.001841186016871062
+          },
+          {
+            "documentId": "d4aa86c7-1b0b-414e-8419-35e3f4a96931",
+            "type": "DEAL",
+            "name": "DGX B300 [74]",
+            "chain": 42161,
+            "borrower": "0xf4273c2950a71d165555f98345a4bcab4a2c72fd",
+            "stage": 4,
+            "locationName": "NE, USA",
+            "locationLongitude": -95.9345,
+            "locationLatitude": 41.2565,
+            "amount": "31006000000000000000000000",
+            "remainingAmount": "31006000000000000000000000",
+            "totalAmount": "31006000000000000000000000",
+            "totalRemainingAmount": "31006000000000000000000000",
+            "term": 94694400,
+            "apr": 14.7371999985024,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "DGX B300",
+                "percentage": 100,
+                "count": 74
+              }
+            ],
+            "dealYield": 4104326.231535654,
+            "contributionToApy": 1.125742793414382
+          },
+          {
+            "documentId": "08143a90-f762-4777-9932-063582e264dc",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0x599673a88ff88c27a27995d775d3132b21004b18",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "71087499997825565776910",
+            "remainingAmount": "58162499998220917453838",
+            "totalAmount": "71087499997825565776910",
+            "totalRemainingAmount": "58162499998220917453838",
+            "term": 85536000,
+            "apr": 13.479452054631313,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [3]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6967.548801061814,
+            "contributionToApy": 0.0019110731964460846
+          },
+          {
+            "documentId": "6598ba4c-8052-4378-86d5-97a5035964bf",
+            "type": "DEAL",
+            "name": "H200 [4]",
+            "chain": 42161,
+            "borrower": "0x7f5da7c49a7bca00aedd6ac19bc9bf0769da5266",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "471474965921420213974234",
+            "remainingAmount": "362673050708784779980180",
+            "totalAmount": "471474965921420213974234",
+            "totalRemainingAmount": "362673050708784779980180",
+            "term": 67392000,
+            "apr": 11.979452053863316,
+            "offTake": 0,
+            "group": null,
+            "hardware": [
+              {
+                "name": "H200",
+                "percentage": 100,
+                "count": 4
+              }
+            ],
+            "dealYield": 38006.14846131049,
+            "contributionToApy": 0.010424402282405586
+          },
+          {
+            "documentId": "37fddd85-cf39-4cfa-8b9f-c5d10cf595a5",
+            "type": "DEAL",
+            "name": "B200 [96]",
+            "chain": 42161,
+            "borrower": "0x2ff1119d11be35dcd32c056141c82461d530fbd0",
+            "stage": 4,
+            "locationName": "Sweden",
+            "locationLongitude": 18,
+            "locationLatitude": 59,
+            "amount": "34055508000000000000000000",
+            "remainingAmount": "29325563984156088310995666",
+            "totalAmount": "34055508000000000000000000",
+            "totalRemainingAmount": "29325563984156088310995666",
+            "term": 94608000,
+            "apr": 11.999999999068798,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 96
+              }
+            ],
+            "dealYield": 3079184.2180633093,
+            "contributionToApy": 0.8445647951778701
+          },
+          {
+            "documentId": "d3ddb565-c44a-42b0-9035-e49ae36dddd5",
+            "type": "DEAL",
+            "name": "DGX B300 [24]",
+            "chain": 42161,
+            "borrower": "0x25624e2b05616a3c754c20e7be8841cad8e66723",
+            "stage": 4,
+            "locationName": "NE, USA",
+            "locationLongitude": -95.9345,
+            "locationLatitude": 41.2565,
+            "amount": "9561608000000000000000000",
+            "remainingAmount": "9030407555555555555555556",
+            "totalAmount": "9561608000000000000000000",
+            "totalRemainingAmount": "9030407555555555555555556",
+            "term": 94608000,
+            "apr": 15.00137095653216,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "DGX B300",
+                "percentage": 100,
+                "count": 24
+              }
+            ],
+            "dealYield": 1219228.8229622636,
+            "contributionToApy": 0.3344125158538691
+          },
+          {
+            "documentId": "90e3ca49-e1ce-4268-8991-41496909055a",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0x1eaba9fe1b1dd4eac292229732fa1ef0dfe0d931",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "71087499997825565776910",
+            "remainingAmount": "58162499998220917453838",
+            "totalAmount": "71087499997825565776910",
+            "totalRemainingAmount": "58162499998220917453838",
+            "term": 85536000,
+            "apr": 13.479452054631313,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [3]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6967.548801061814,
+            "contributionToApy": 0.0019110731964460846
+          },
+          {
+            "documentId": "21092778-9754-45d6-9cea-e33b2442141b",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [1]",
+            "chain": 42161,
+            "borrower": "0x49ec86d154a0c7449be03553f8b7d48a29d9f56c",
+            "stage": 4,
+            "locationName": "Montreal, CA",
+            "locationLongitude": -73,
+            "locationLatitude": 45,
+            "amount": "71087499997825565776910",
+            "remainingAmount": "58162499998220917453838",
+            "totalAmount": "71087499997825565776910",
+            "totalRemainingAmount": "58162499998220917453838",
+            "term": 85536000,
+            "apr": 13.479452054631313,
+            "offTake": 0,
+            "group": "RTX PRO 6000 [3]",
+            "hardware": [
+              {
+                "name": "RTX PRO 6000 Blackwell",
+                "percentage": 100,
+                "count": 1
+              }
+            ],
+            "dealYield": 6967.548801061814,
+            "contributionToApy": 0.0019110731964460846
+          },
+          {
+            "documentId": "64a43aec-8ad0-4a0e-98bc-1eddc7427ac8",
+            "type": "DEAL",
+            "name": "B200 [16]",
+            "chain": 42161,
+            "borrower": "0x6034ae654911e23baa2c10a414bafb7a187923ef",
+            "stage": 4,
+            "locationName": "TX, USA",
+            "locationLongitude": -90,
+            "locationLatitude": 30,
+            "amount": "4565270000000000000000001",
+            "remainingAmount": "4461007145923783912777596",
+            "totalAmount": "4565270000000000000000001",
+            "totalRemainingAmount": "4461007145923783912777596",
+            "term": 94608000,
+            "apr": 13.499999669476798,
+            "offTake": 2,
+            "group": null,
+            "hardware": [],
+            "dealYield": 535320.8427661904,
+            "contributionToApy": 0.1468288695665096
+          },
+          {
+            "documentId": "3065550a-f89b-4400-b163-40d63c634300",
+            "type": "DEAL",
+            "name": "B200 [38]",
+            "chain": 42161,
+            "borrower": "0x8cfde17b2919d6c571cca1763a1cfd2677df9b3a",
+            "stage": 4,
+            "locationName": "TX, USA",
+            "locationLongitude": -95,
+            "locationLatitude": 30,
+            "amount": "8560856895127595273740960",
+            "remainingAmount": "6701603395531823425200481",
+            "totalAmount": "8560856895127595273740960",
+            "totalRemainingAmount": "6701603395531823425200481",
+            "term": 85536000,
+            "apr": 11.479452091214398,
+            "offTake": 0,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 38
+              }
+            ],
+            "dealYield": 668783.3002002958,
+            "contributionToApy": 0.18343521886043573
+          },
+          {
+            "documentId": "10051edf-099c-4af6-a995-891255bfcfea",
+            "type": "DEAL",
+            "name": "RTX PRO 6000 [3]",
+            "chain": 42161,
+            "borrower": "0x4342373c319209f380253fce0be12c0f627b93b9",
+            "stage": 4,
+            "locationName": "TX, USA",
+            "locationLongitude": -95,
+            "locationLatitude": 30,
+            "amount": "179588596636081527199871",
+            "remainingAmount": "146936124520430340436259",
+            "totalAmount": "179588596636081527199871",
+            "totalRemainingAmount": "146936124520430340436259",
+            "term": 85536000,
+            "apr": 14.979452052245732,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "RTX PRO 6000",
+                "percentage": 100,
+                "count": 3
+              }
+            ],
+            "dealYield": 19806.184452159494,
+            "contributionToApy": 0.005432479816233351
+          },
+          {
+            "documentId": "2bfd491d-5f78-4351-bbe0-c53c27b3104d",
+            "type": "DEAL",
+            "name": "B300 [9] / RTX PRO 6000 [18]",
+            "chain": 42161,
+            "borrower": "0x1c3b7613590f7e3e1da0c345ddfeb3aff9cc6d33",
+            "stage": 4,
+            "locationName": "PA, USA",
+            "locationLongitude": -77,
+            "locationLatitude": 41,
+            "amount": "3806613772730806351962164",
+            "remainingAmount": "3192643809387127908097299",
+            "totalAmount": "3806613772730806351962164",
+            "totalRemainingAmount": "3192643809387127908097299",
+            "term": 82944000,
+            "apr": 11.979452053863318,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 69,
+                "count": 9
+              },
+              {
+                "name": "RTX PRO 6000",
+                "percentage": 31,
+                "count": 18
+              }
+            ],
+            "dealYield": 334571.57725535944,
+            "contributionToApy": 0.09176696020958884
+          },
+          {
+            "documentId": "29f31d0e-01da-44a0-8536-1633f57045a1",
+            "type": "DEAL",
+            "name": "B200 [32]",
+            "chain": 42161,
+            "borrower": "0x522c53f972fa3ec06c9ba162274099c27501408a",
+            "stage": 4,
+            "locationName": "DE, USA",
+            "locationLongitude": -75,
+            "locationLatitude": 39,
+            "amount": "7500000000000000000000001",
+            "remainingAmount": "6956474760924718787116665",
+            "totalAmount": "7500000000000000000000001",
+            "totalRemainingAmount": "6956474760924718787116665",
+            "term": 94608000,
+            "apr": 9.9999999956592,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 32
+              }
+            ],
+            "dealYield": 591300.3543766345,
+            "contributionToApy": 0.16218304177877435
+          },
+          {
+            "documentId": "7c8b7588-ff16-4326-957f-07d42e49aeb9",
+            "type": "DEAL",
+            "name": "B200 [32]",
+            "chain": 42161,
+            "borrower": "0x85483aee461914342c6838eae61a23d7d995e5e3",
+            "stage": 4,
+            "locationName": "TX, USA",
+            "locationLongitude": -95,
+            "locationLatitude": 30,
+            "amount": "11295783010000000000000001",
+            "remainingAmount": "9673153460410972212498979",
+            "totalAmount": "11295783010000000000000001",
+            "totalRemainingAmount": "9673153460410972212498979",
+            "term": 94608000,
+            "apr": 11.4999999869664,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 32
+              }
+            ],
+            "dealYield": 967315.3447803371,
+            "contributionToApy": 0.265317184091913
+          },
+          {
+            "documentId": "f1502035-0316-4411-aa83-8f846391f5ac",
+            "type": "DEAL",
+            "name": "B300 [34]",
+            "chain": 42161,
+            "borrower": "0x015e8730dbf9a2954af53b7d1e9a87f97ddc1b09",
+            "stage": 4,
+            "locationName": "PA, USA",
+            "locationLongitude": -77,
+            "locationLatitude": 41,
+            "amount": "15331684590000000000000000",
+            "remainingAmount": "14054044207500000000000000",
+            "totalAmount": "15331684590000000000000000",
+            "totalRemainingAmount": "14054044207500000000000000",
+            "term": 94608000,
+            "apr": 11.999999999068798,
+            "offTake": 0,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 100,
+                "count": 34
+              }
+            ],
+            "dealYield": 1475674.6416566286,
+            "contributionToApy": 0.40475098702077167
+          },
+          {
+            "documentId": "d66748c9-9fed-4609-9746-42cf5e2b4e30",
+            "type": "DEAL",
+            "name": "GB200 NVL72 [32] - 5%",
+            "chain": 42161,
+            "borrower": "0x14ef05b1277d47361499e450a1dca29c49b771e9",
+            "stage": 2,
+            "locationName": "BC, Canada",
+            "locationLongitude": -120.79,
+            "locationLatitude": 50.11,
+            "amount": "6444762200000000000000000",
+            "totalAmount": "6444762200000000000000000",
+            "term": 94608000,
+            "apr": 8.9999999983008,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "GB200 NVL72",
+                "percentage": 100,
+                "count": 32
+              }
+            ],
+            "escrow": {
+              "type": "offchain",
+              "amount": "6444762200000000000000000",
+              "apr": 6.4999999970208,
+              "originationDate": 1790193854,
+              "manufacturer": "Hypertec",
+              "netEscrow": null,
+              "escrowedOn": 1790193854,
+              "originationTxHash": "0xe0426f3a2a621f5d12295541c97279f9858982d4764b789462a5439ccc05e0fb"
+            },
+            "dealYield": 64447.622082492904,
+            "contributionToApy": 0.1156607040052558
+          },
+          {
+            "documentId": "af1912e6-8600-404f-912b-e16619fb318e",
+            "type": "DEAL",
+            "name": "B200 [130]",
+            "chain": 42161,
+            "borrower": "0x3ceb3b8e562eec0ded2121a19c7e648b856eadd3",
+            "stage": 2,
+            "locationName": "DE, USA",
+            "locationLongitude": -75,
+            "locationLatitude": 39,
+            "amount": "38250000000000000000000000",
+            "totalAmount": "38250000000000000000000000",
+            "term": 94694400,
+            "apr": 14.9999999974512,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B200",
+                "percentage": 100,
+                "count": 130
+              }
+            ],
+            "escrow": {
+              "type": "offchain",
+              "amount": "38250000000000000000000000",
+              "apr": 6.9999999972768,
+              "originationDate": 1797264433,
+              "manufacturer": "Supermicro",
+              "netEscrow": null,
+              "escrowedOn": 1797264433,
+              "originationTxHash": "0x6424b829a605858e205b6a4d6a49ba486927778dd20d4ddb840c87066511f52d"
+            },
+            "dealYield": 2486250.000066708,
+            "contributionToApy": 1.2338101315914471
+          },
+          {
+            "documentId": "e02d3500-623d-431c-aede-d3dd1ae217b7",
+            "type": "DEAL",
+            "name": "GB200 NVL72 [32] - 95%",
+            "chain": 42161,
+            "borrower": "0xa19b566a647c527ee99ebae7b366c342bec5335c",
+            "stage": 2,
+            "locationName": "BC, Canada",
+            "locationLongitude": -120.79,
+            "locationLatitude": 50.11,
+            "amount": "122450481900000000000000000",
+            "totalAmount": "122450481900000000000000000",
+            "term": 94608000,
+            "apr": 8.9999999983008,
+            "offTake": 2,
+            "group": null,
+            "hardware": [],
+            "escrow": {
+              "type": "offchain",
+              "amount": "122450481900000000000000000",
+              "apr": 6.4999999970208,
+              "originationDate": 1790195567,
+              "manufacturer": "Hypertec",
+              "netEscrow": null,
+              "escrowedOn": 1790195567,
+              "originationTxHash": "0x8e2c781ab01336719afb8948332961018d87fec714e1797fcb9768883ca72dcd"
+            },
+            "dealYield": 1224504.8205673653,
+            "contributionToApy": 2.1975533778945064
+          },
+          {
+            "documentId": "738fd530-1167-4ba0-a8f3-38bbdea3df86",
+            "type": "DEAL",
+            "name": "B300 [128]",
+            "chain": 42161,
+            "borrower": "0xe91419acaff665fcc4bb6a58946b985b8d158206",
+            "stage": 1,
+            "locationName": "Selangor, Malaysia",
+            "locationLongitude": 101.5,
+            "locationLatitude": 3.333,
+            "amount": "44500000000000000000000000",
+            "totalAmount": "44500000000000000000000000",
+            "term": 94608000,
+            "apr": 11.4999999995808,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 100,
+                "count": 128
+              }
+            ],
+            "dealYield": 1085366.5149121806,
+            "contributionToApy": 0.25876930044431334
+          },
+          {
+            "documentId": "b964c951-f85e-41e9-85cf-5ae40747e48d",
+            "type": "DEAL",
+            "name": "B300 [216]",
+            "chain": 42161,
+            "borrower": "0x3e9de143f38c257d160549ac5167f6fc55a7c568",
+            "stage": 1,
+            "locationName": "Sweden",
+            "locationLongitude": 18,
+            "locationLatitude": 59,
+            "amount": "105772543940000000000000000",
+            "totalAmount": "105772544940000000000000000",
+            "term": 126144000,
+            "apr": 12.2499999968112,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "B300",
+                "percentage": 100,
+                "count": 216
+              }
+            ],
+            "dealYield": 2931613.313067681,
+            "contributionToApy": 0.698945025272998
+          }
+        ],
+        "breakdown": {
+          "active": {
+            "amount": 202231398.61773825,
+            "count": 17,
+            "apy": 5.705742770558937
+          },
+          "committed": {
+            "amount": 519649186.65773827,
+            "count": 5,
+            "apy": 4.50473853920852
+          },
+          "termSheetExecuted": {
+            "amount": 150272543.94,
+            "count": 2,
+            "apy": 0.9577143257173113
+          },
+          "escrowed": {
+            "amount": 167145244.10000002,
+            "count": 3,
+            "apy": 3.547024213491209
+          },
+          "reserved": {
+            "amount": 0,
+            "count": 0,
+            "apy": 0
+          }
+        },
+        "pyusd": {
+          "amount": 66692225.29560266,
+          "apy": 4.5,
+          "contributionToApy": 0.70730362040965
+        }
+      }
+    }
+  }
+}

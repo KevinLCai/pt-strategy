@@ -1,0 +1,116 @@
+{
+  "name": "pendle_max_exit_under_dd",
+  "fetched_at_utc": "2026-12-20T02:08:22Z",
+  "meta": {
+    "source": "pendle convert binary search exit DD\u22645%"
+  },
+  "data": {
+    "max_drawdown": 0.05,
+    "best": {
+      "size_usd": 885324,
+      "ok": true,
+      "usdc_out": 880762.155154,
+      "drawdown": 0.005152740517595733,
+      "price_impact_bp": -53.096734461835325,
+      "error": null
+    },
+    "tried": [
+      {
+        "size_usd": 1012500,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 518749,
+        "ok": true,
+        "usdc_out": 517742.900494,
+        "drawdown": 0.0019394726659713868,
+        "price_impact_bp": -20.967609022784355,
+        "error": null
+      },
+      {
+        "size_usd": 765624,
+        "ok": true,
+        "usdc_out": 763042.536818,
+        "drawdown": 0.003371711417092471,
+        "price_impact_bp": -35.28925295454188,
+        "error": null
+      },
+      {
+        "size_usd": 889062,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 827343,
+        "ok": true,
+        "usdc_out": 823925.93646,
+        "drawdown": 0.004130165529895091,
+        "price_impact_bp": -42.872597653427846,
+        "error": null
+      },
+      {
+        "size_usd": 858202,
+        "ok": true,
+        "usdc_out": 854234.766093,
+        "drawdown": 0.004622727407999516,
+        "price_impact_bp": -47.79743943903696,
+        "error": null
+      },
+      {
+        "size_usd": 873632,
+        "ok": true,
+        "usdc_out": 869341.366004,
+        "drawdown": 0.004911260114098481,
+        "price_impact_bp": -50.68231135193927,
+        "error": null
+      },
+      {
+        "size_usd": 881347,
+        "ok": true,
+        "usdc_out": 876880.761602,
+        "drawdown": 0.0050675141550377,
+        "price_impact_bp": -52.24460527722068,
+        "error": null
+      },
+      {
+        "size_usd": 885204,
+        "ok": true,
+        "usdc_out": 880645.09411,
+        "drawdown": 0.005150118944333815,
+        "price_impact_bp": -53.07052286463545,
+        "error": null
+      },
+      {
+        "size_usd": 887133,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 886168,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 885686,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 885445,
+        "ok": false,
+        "error": "convert 400: {\"message\":\"Not enough liquidity for this amount. Try a smaller amount. Market liquidity is likely insufficient, please consider placing limit order or try again later.\",\"error\":\"Bad Requ"
+      },
+      {
+        "size_usd": 885324,
+        "ok": true,
+        "usdc_out": 880762.155154,
+        "drawdown": 0.005152740517595733,
+        "price_impact_bp": -53.096734461835325,
+        "error": null
+      }
+    ],
+    "pt_usd": 0.9799412782724626,
+    "note": "Drawdown = 1 \u2212 (USDC out / size), vs marking size at the PT USD used for sizing. Binding limit is often AMM liquidity (convert fails) before 5% impact."
+  }
+}

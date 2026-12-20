@@ -1,2 +1,2 @@
 name,chain_id,from_expiry,to_expiry,error
-apyUSD,143,2026-12-24,2027-02-11,"no shared DTE bucket with ≥8 days (on n=43, off n=22)"
+apyUSD,143,2026-12-24,2027-02-11,"no shared DTE bucket with ≥8 days (on n=43, off n=25)"

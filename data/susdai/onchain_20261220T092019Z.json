@@ -1,0 +1,32 @@
+{
+  "name": "onchain",
+  "fetched_at_utc": "2026-12-20T09:20:19Z",
+  "meta": {
+    "source": "arbitrum eth_call"
+  },
+  "data": {
+    "susdai_total_supply": 117843212.91000186,
+    "susdai_decimals": 18,
+    "total_assets_usdai": 419056892.2986384,
+    "nav_per_share": 1.1337240608715362,
+    "sy_susdai_balance": 23977411.18397259,
+    "pendle_share_of_supply": 0.2034687496367262,
+    "idle_usdai_in_vault": 48330488.77774579,
+    "pt_total_supply": 25214895.99101923,
+    "asset_address": "0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef",
+    "erc7540": {
+      "readable": true,
+      "notes": [
+        "pendingRedeemRequest(0,0x0)=0.0",
+        "claimableRedeemRequest(0,0x0)=0.0",
+        "pendingDepositRequest: not readable (429 Client Error: Too Many Requests for url: https://1rpc.io/arb)",
+        "claimableDepositRequest: not readable ({'code': 3, 'message': 'execution reverted', 'data': '0x'})"
+      ],
+      "views": {
+        "pendingRedeemRequest": 0.0,
+        "claimableRedeemRequest": 0.0
+      },
+      "operational_queue": "USD.AI / sUSDai unstake uses rolling 30-day windows. On-chain ERC-7540 redeem/deposit request views were probed with requestId=0 and zero controller (aggregate backlog may need issuer indexer)."
+    }
+  }
+}

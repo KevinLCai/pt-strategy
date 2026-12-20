@@ -1,43 +1,42 @@
 {
   "name": "usdai_loan_book",
-  "fetched_at_utc": "2026-12-17T14:42:19Z",
+  "fetched_at_utc": "2026-12-20T13:03:45Z",
   "meta": {
     "app": "https://app.usd.ai/loans?tab=explore",
     "sources": {
       "tvl": "https://api.usd.ai/usdai/dashboard/tvl",
       "current_apy": "https://api.usd.ai/usdai/dashboard/current-apy",
-      "expected_apy": "https://api.usd.ai/usdai/dashboard/expected-apy",
-      "utilization": "https://api.usd.ai/usdai/public/susdai-utilization"
+      "expected_apy": "https://api.usd.ai/usdai/dashboard/expected-apy"
     }
   },
   "data": {
     "tvl": {
-      "tvl": 435530444.95386714,
-      "usdaiTvl": 17145911.994499836,
-      "sUsdaiTvl": 418384532.95936733,
-      "mintedUsdai": 435530444.95386714,
-      "stablecoinReserves": 96499586.593197,
-      "loansReserves": 338318167.09142125,
-      "updatedAt": "2026-12-17T14:00:00.000Z"
+      "tvl": 436018676.09237736,
+      "usdaiTvl": 16948450.71061751,
+      "sUsdaiTvl": 419070225.3817599,
+      "mintedUsdai": 436018676.09237736,
+      "stablecoinReserves": 65926046.795836,
+      "loansReserves": 369324167.09142125,
+      "updatedAt": "2026-12-20T12:30:00.000Z"
     },
     "current_apy": {
-      "result": 8.3,
+      "result": 9.06,
       "grossApyBuckets": {
-        "reserves": 1.04,
-        "visibleLoans": 4.61,
+        "reserves": 0.71,
+        "visibleLoans": 5.7,
         "escrow": 2.65,
         "otherLoans": 0
       },
       "grossApyByBucket": {
-        "stablecoins": 1.04,
-        "active": 4.61,
+        "stablecoins": 0.71,
+        "active": 5.7,
         "escrowed": 2.65
       }
     },
     "expected_apy": {
       "result": {
-        "projectedApy": 10.718039784185812,
-        "newDealsCapital": 264305046.6115273,
+        "projectedApy": 10.917764308335627,
+        "newDealsCapital": 233787275.78133318,
         "detailedDeals": [
           {
             "documentId": "26472cfd-c262-44d6-b0c2-9ccd66dac867",
@@ -65,7 +64,7 @@
               }
             ],
             "dealYield": 1376850.4690235693,
-            "contributionToApy": 0.3803757637426864
+            "contributionToApy": 0.3776470724220023
           },
           {
             "documentId": "e8b74f1a-da9b-4317-ae35-07d46fd43c13",
@@ -93,7 +92,7 @@
               }
             ],
             "dealYield": 6712.74833859754,
-            "contributionToApy": 0.001854498243311256
+            "contributionToApy": 0.0018411946794591424
           },
           {
             "documentId": "9405f9b0-cd01-4396-9013-168535f9f62b",
@@ -121,7 +120,7 @@
               }
             ],
             "dealYield": 1768922.1098152495,
-            "contributionToApy": 0.48869148368702164
+            "contributionToApy": 0.4851857708179675
           },
           {
             "documentId": "7681d15b-b0ed-4199-8d3a-1935346aa7b2",
@@ -149,7 +148,7 @@
               }
             ],
             "dealYield": 6712.74833859754,
-            "contributionToApy": 0.001854498243311256
+            "contributionToApy": 0.0018411946794591424
           },
           {
             "documentId": "426919e9-3bea-4a7f-ba6f-ffb28d2f07a4",
@@ -177,7 +176,7 @@
               }
             ],
             "dealYield": 6712.748338496931,
-            "contributionToApy": 0.0018544982432834613
+            "contributionToApy": 0.0018411946794315473
           },
           {
             "documentId": "11ac9b68-6bce-4938-ab1b-84f7183da7f1",
@@ -205,7 +204,7 @@
               }
             ],
             "dealYield": 207955.02973295012,
-            "contributionToApy": 0.05745072180198377
+            "contributionToApy": 0.05703858911401852
           },
           {
             "documentId": "15643b8e-babe-4734-b0ef-005136a8e881",
@@ -233,7 +232,7 @@
               }
             ],
             "dealYield": 4367470.22873149,
-            "contributionToApy": 1.2065796985603867
+            "contributionToApy": 1.197924090435463
           },
           {
             "documentId": "39784b8e-5d19-4b43-86ed-681634f508da",
@@ -261,7 +260,35 @@
               }
             ],
             "dealYield": 6712.74833859754,
-            "contributionToApy": 0.001854498243311256
+            "contributionToApy": 0.0018411946794591424
+          },
+          {
+            "documentId": "d4aa86c7-1b0b-414e-8419-35e3f4a96931",
+            "type": "DEAL",
+            "name": "DGX B300 [74]",
+            "chain": 42161,
+            "borrower": "0xf4273c2950a71d165555f98345a4bcab4a2c72fd",
+            "stage": 4,
+            "locationName": "NE, USA",
+            "locationLongitude": -95.9345,
+            "locationLatitude": 41.2565,
+            "amount": "31006000000000000000000000",
+            "remainingAmount": "31006000000000000000000000",
+            "totalAmount": "31006000000000000000000000",
+            "totalRemainingAmount": "31006000000000000000000000",
+            "term": 94694400,
+            "apr": 14.7371999985024,
+            "offTake": 2,
+            "group": null,
+            "hardware": [
+              {
+                "name": "DGX B300",
+                "percentage": 100,
+                "count": 74
+              }
+            ],
+            "dealYield": 4104326.231535654,
+            "contributionToApy": 1.1257480899167533
           },
           {
             "documentId": "08143a90-f762-4777-9932-063582e264dc",
@@ -289,7 +316,7 @@
               }
             ],
             "dealYield": 6967.548801061814,
-            "contributionToApy": 0.0019248907243339568
+            "contributionToApy": 0.0019110821878460522
           },
           {
             "documentId": "6598ba4c-8052-4378-86d5-97a5035964bf",
@@ -317,7 +344,7 @@
               }
             ],
             "dealYield": 38006.14846131049,
-            "contributionToApy": 0.010499773267420394
+            "contributionToApy": 0.010424451328130533
           },
           {
             "documentId": "37fddd85-cf39-4cfa-8b9f-c5d10cf595a5",
@@ -345,7 +372,7 @@
               }
             ],
             "dealYield": 3079184.2180633093,
-            "contributionToApy": 0.8506712057707175
+            "contributionToApy": 0.8445687687671009
           },
           {
             "documentId": "d3ddb565-c44a-42b0-9035-e49ae36dddd5",
@@ -373,7 +400,7 @@
               }
             ],
             "dealYield": 1219228.8229622636,
-            "contributionToApy": 0.3368304003558637
+            "contributionToApy": 0.33441408922986005
           },
           {
             "documentId": "90e3ca49-e1ce-4268-8991-41496909055a",
@@ -401,7 +428,7 @@
               }
             ],
             "dealYield": 6967.548801061814,
-            "contributionToApy": 0.0019248907243339568
+            "contributionToApy": 0.0019110821878460522
           },
           {
             "documentId": "21092778-9754-45d6-9cea-e33b2442141b",
@@ -429,7 +456,7 @@
               }
             ],
             "dealYield": 6967.548801061814,
-            "contributionToApy": 0.0019248907243339568
+            "contributionToApy": 0.0019110821878460522
           },
           {
             "documentId": "64a43aec-8ad0-4a0e-98bc-1eddc7427ac8",
@@ -451,7 +478,7 @@
             "group": null,
             "hardware": [],
             "dealYield": 535320.8427661904,
-            "contributionToApy": 0.14789047830224655
+            "contributionToApy": 0.14682956038101921
           },
           {
             "documentId": "3065550a-f89b-4400-b163-40d63c634300",
@@ -479,7 +506,7 @@
               }
             ],
             "dealYield": 668783.3002002958,
-            "contributionToApy": 0.1847615004790234
+            "contributionToApy": 0.18343608190399893
           },
           {
             "documentId": "10051edf-099c-4af6-a995-891255bfcfea",
@@ -507,7 +534,7 @@
               }
             ],
             "dealYield": 19806.184452159494,
-            "contributionToApy": 0.005471757977583056
+            "contributionToApy": 0.005432505375484004
           },
           {
             "documentId": "2bfd491d-5f78-4351-bbe0-c53c27b3104d",
@@ -540,7 +567,7 @@
               }
             ],
             "dealYield": 334571.57725535944,
-            "contributionToApy": 0.09243045783712045
+            "contributionToApy": 0.0917673919635607
           },
           {
             "documentId": "29f31d0e-01da-44a0-8536-1633f57045a1",
@@ -568,7 +595,7 @@
               }
             ],
             "dealYield": 591300.3543766345,
-            "contributionToApy": 0.1633556649451112
+            "contributionToApy": 0.16218380483306205
           },
           {
             "documentId": "7c8b7588-ff16-4326-957f-07d42e49aeb9",
@@ -596,7 +623,7 @@
               }
             ],
             "dealYield": 967315.3447803371,
-            "contributionToApy": 0.26723549240011346
+            "contributionToApy": 0.2653184323815782
           },
           {
             "documentId": "f1502035-0316-4411-aa83-8f846391f5ac",
@@ -624,7 +651,7 @@
               }
             ],
             "dealYield": 1475674.6416566286,
-            "contributionToApy": 0.4076774359193296
+            "contributionToApy": 0.40475289133192965
           },
           {
             "documentId": "d66748c9-9fed-4609-9746-42cf5e2b4e30",
@@ -660,7 +687,7 @@
               "originationTxHash": "0xe0426f3a2a621f5d12295541c97279f9858982d4764b789462a5439ccc05e0fb"
             },
             "dealYield": 64447.622082492904,
-            "contributionToApy": 0.11579713839260102
+            "contributionToApy": 0.11566001561749518
           },
           {
             "documentId": "af1912e6-8600-404f-912b-e16619fb318e",
@@ -696,7 +723,7 @@
               "originationTxHash": "0x6424b829a605858e205b6a4d6a49ba486927778dd20d4ddb840c87066511f52d"
             },
             "dealYield": 2486250.000066708,
-            "contributionToApy": 1.2354767575711647
+            "contributionToApy": 1.2337915117948595
           },
           {
             "documentId": "e02d3500-623d-431c-aede-d3dd1ae217b7",
@@ -726,7 +753,7 @@
               "originationTxHash": "0x8e2c781ab01336719afb8948332961018d87fec714e1797fcb9768883ca72dcd"
             },
             "dealYield": 1224504.8205673653,
-            "contributionToApy": 2.2001456312561825
+            "contributionToApy": 2.197540298527044
           },
           {
             "documentId": "738fd530-1167-4ba0-a8f3-38bbdea3df86",
@@ -751,8 +778,8 @@
                 "count": 128
               }
             ],
-            "dealYield": 1311785.7825885094,
-            "contributionToApy": 0.31325388614991395
+            "dealYield": 1085403.682210607,
+            "contributionToApy": 0.25877072109571475
           },
           {
             "documentId": "b964c951-f85e-41e9-85cf-5ae40747e48d",
@@ -777,57 +804,30 @@
                 "count": 216
               }
             ],
-            "dealYield": 3543179.756600968,
-            "contributionToApy": 0.8461098167208341
-          },
-          {
-            "documentId": "d4aa86c7-1b0b-414e-8419-35e3f4a96931",
-            "type": "DEAL",
-            "name": "DGX B300 [72]",
-            "chain": 42161,
-            "borrower": "0xf4273c2950a71d165555f98345a4bcab4a2c72fd",
-            "stage": 1,
-            "locationName": "NE, USA",
-            "locationLongitude": -95.9345,
-            "locationLatitude": 41.2565,
-            "amount": "31006000000000000000000000",
-            "totalAmount": "31006000000000000000000000",
-            "term": 94694400,
-            "apr": 14.9999999974512,
-            "baseRate": 4.5,
-            "offTake": 2,
-            "group": null,
-            "hardware": [
-              {
-                "name": "DGX B300",
-                "percentage": 100,
-                "count": 74
-              }
-            ],
-            "dealYield": 1495644.8200150616,
-            "contributionToApy": 0.35715934597583177
+            "dealYield": 2931713.7032542033,
+            "contributionToApy": 0.698948862502638
           }
         ],
         "breakdown": {
           "active": {
-            "amount": 171225398.61773825,
-            "count": 16,
-            "apy": 4.613114500192827
+            "amount": 202231398.61773825,
+            "count": 17,
+            "apy": 5.705769615483274
           },
           "committed": {
             "amount": 519649186.65773827,
-            "count": 6,
-            "apy": 5.067942576066528
+            "count": 5,
+            "apy": 4.504711409537752
           },
           "termSheetExecuted": {
-            "amount": 181278543.94,
-            "count": 3,
-            "apy": 1.5165230488465797
+            "amount": 150272543.94,
+            "count": 2,
+            "apy": 0.9577195835983527
           },
           "escrowed": {
             "amount": 167145244.10000002,
             "count": 3,
-            "apy": 3.5514195272199482
+            "apy": 3.546991825939399
           },
           "reserved": {
             "amount": 0,
@@ -836,13 +836,11 @@
           }
         },
         "pyusd": {
-          "amount": 97212278.1378443,
+          "amount": 66694507.307650134,
           "apy": 4.5,
-          "contributionToApy": 1.0369827079264573
+          "contributionToApy": 0.7072832833145996
         }
       }
-    },
-    "utilization_status": 404,
-    "utilization_error": "{\"message\":\"Cannot GET /usdai/public/susdai-utilization\",\"error\":\"Not Found\",\"statusCode\":404}"
+    }
   }
 }

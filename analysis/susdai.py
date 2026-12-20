@@ -1277,9 +1277,32 @@ def fetch_onchain() -> PullResult:
             "requestId=0 and zero controller (aggregate backlog may need issuer indexer)."
         )
 
-        pendle_share = sy_bal / susdai_supply if susdai_supply else None
+        # Arbitrum totalSupply excludes shares bridged to other chains; totalShares is the full count.
+        total_shares = _dec(_eth_call(SUSDAI, "0x3a98ef39")) / 1e18
+        bridged_supply = _dec(_eth_call(SUSDAI, "0x11c301e0")) / 1e18
+        loan_router_raw = _eth_call(SUSDAI, "0x66518b81")[2:]
+        balances_raw = _eth_call(SUSDAI, "0x7bb98a68")[2:]
+        queue_raw = _eth_call(SUSDAI, "0xf4a6564d")[2:]
+        words = lambda h: [int(h[i : i + 64], 16) for i in range(0, len(h), 64)]
+        vault = {
+            "nav": _dec(_eth_call(SUSDAI, "0xc1590cd7")) / 1e18,
+            "balances": [w / 1e18 for w in words(balances_raw)],
+            "loan_router_balances": [w / 1e18 for w in words(loan_router_raw)],
+            "deposit_timelock_balance": _dec(_eth_call(SUSDAI, "0x37d0a739")) / 1e18,
+            "deposit_share_price": _dec(_eth_call(SUSDAI, "0x1eb510a1")) / 1e18,
+            "redemption_share_price": _dec(_eth_call(SUSDAI, "0xecab31a0")) / 1e18,
+            "redemption_queue_info": words(queue_raw),
+            "redemption_timestamp": _dec(_eth_call(SUSDAI, "0x1b235437")),
+        }
+        usdai_supply = _dec(_eth_call(USDAI, "0x18160ddd")) / 1e18
+
+        pendle_share = sy_bal / total_shares if total_shares else None
         out = {
             "susdai_total_supply": susdai_supply,
+            "susdai_total_shares": total_shares,
+            "susdai_bridged_supply": bridged_supply,
+            "usdai_total_supply_arbitrum": usdai_supply,
+            "vault": vault,
             "susdai_decimals": susdai_decimals,
             "total_assets_usdai": total_assets,
             "nav_per_share": nav_per_share,

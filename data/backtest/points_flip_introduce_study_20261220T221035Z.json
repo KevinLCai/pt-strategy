@@ -1,0 +1,694 @@
+{
+  "name": "points_flip_introduce_study",
+  "fetched_at_utc": "2026-12-20T22:10:35Z",
+  "meta": {},
+  "data": {
+    "ok": true,
+    "direction": "OFF\u2192ON",
+    "label": "introduce",
+    "n_candidate_flips": 5,
+    "n_priced_flips": 4,
+    "n_pairs": 7,
+    "tests": {
+      "14-60": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.040060727863769525,
+          "sd": 0.034716947028799405,
+          "mu": 0.0,
+          "t_stat": -1.9986554690618084,
+          "df": 2.0,
+          "p_value_two_sided": 0.18368650962500102,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.0562566917731652,
+          "mean_no_points": 0.09631741963693473,
+          "diff": -0.040060727863769525,
+          "t_stat": -2.6462569918496857,
+          "df": 3.5987399596059166,
+          "p_value_two_sided": 0.06382923429029311,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 0.0,
+          "z": -1.9639610121239315,
+          "p_value_two_sided": 0.049534613435626706,
+          "significant_5pct": true
+        },
+        "delta_underlying_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.050214630406387906,
+          "sd": 0.05166388160564652,
+          "mu": 0.0,
+          "t_stat": -1.6834641231767447,
+          "df": 2.0,
+          "p_value_two_sided": 0.2343183641812434,
+          "significant_5pct": false
+        },
+        "underlying_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.026619870843342854,
+          "mean_no_points": 0.07683450124973076,
+          "diff": -0.050214630406387906,
+          "t_stat": -2.2600409092055918,
+          "df": 3.994483784043598,
+          "p_value_two_sided": 0.08676882265651277,
+          "significant_5pct": false
+        },
+        "underlying_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 0.0,
+          "z": -1.9639610121239315,
+          "p_value_two_sided": 0.049534613435626706,
+          "significant_5pct": true
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": 0.010153902542618358,
+          "sd": 0.04252699969733216,
+          "mu": 0.0,
+          "t_stat": 0.4135508082885304,
+          "df": 2.0,
+          "p_value_two_sided": 0.7193296510106432,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.02963682092982235,
+          "mean_no_points": 0.01948291838720399,
+          "diff": 0.01015390254261836,
+          "t_stat": 0.5776064627906979,
+          "df": 3.999396767449667,
+          "p_value_two_sided": 0.5944892899433643,
+          "significant_5pct": false
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 3.0,
+          "z": -0.6546536707079772,
+          "p_value_two_sided": 0.5126907602619235,
+          "significant_5pct": false
+        }
+      },
+      "200-400": {
+        "delta_implied_one_sample_t": {
+          "ok": false,
+          "error": "need n>=3; got 1",
+          "n": 1
+        },
+        "implied_welch_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3 each side; got 1, 1"
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3; got 1,1"
+        },
+        "delta_underlying_one_sample_t": {
+          "ok": false,
+          "error": "need n>=3; got 1",
+          "n": 1
+        },
+        "underlying_welch_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3 each side; got 1, 1"
+        },
+        "underlying_mann_whitney_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3; got 1,1"
+        },
+        "delta_gap_one_sample_t": {
+          "ok": false,
+          "error": "need n>=3; got 1",
+          "n": 1
+        },
+        "gap_welch_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3 each side; got 1, 1"
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": false,
+          "error": "need n>=3; got 1,1"
+        }
+      },
+      "60-120": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.06837363157275256,
+          "sd": 0.042056764710605134,
+          "mu": 0.0,
+          "t_stat": -2.8158752723111915,
+          "df": 2.0,
+          "p_value_two_sided": 0.10637090416724367,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.05678107741410917,
+          "mean_no_points": 0.12515470898686173,
+          "diff": -0.06837363157275256,
+          "t_stat": -2.5478860901791616,
+          "df": 3.345665919524542,
+          "p_value_two_sided": 0.07550971283438754,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 1.0,
+          "z": -1.5275252316519468,
+          "p_value_two_sided": 0.12663045794761718,
+          "significant_5pct": false
+        },
+        "delta_underlying_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.06478161093538579,
+          "sd": 0.06304090299009185,
+          "mu": 0.0,
+          "t_stat": -1.7798768135330016,
+          "df": 2.0,
+          "p_value_two_sided": 0.21705670013635522,
+          "significant_5pct": false
+        },
+        "underlying_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.019740864563025484,
+          "mean_no_points": 0.08452247549841126,
+          "diff": -0.06478161093538577,
+          "t_stat": -2.212150965567222,
+          "df": 2.574914892622048,
+          "p_value_two_sided": 0.1285182653483947,
+          "significant_5pct": false
+        },
+        "underlying_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 0.0,
+          "z": -1.9639610121239315,
+          "p_value_two_sided": 0.049534613435626706,
+          "significant_5pct": true
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 3,
+          "mean": -0.0035920206373667544,
+          "sd": 0.08254639297828772,
+          "mu": 0.0,
+          "t_stat": -0.07537049192920671,
+          "df": 2.0,
+          "p_value_two_sided": 0.9467805415537508,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "mean_points": 0.037040212851083686,
+          "mean_no_points": 0.040632233488450444,
+          "diff": -0.003592020637366758,
+          "t_stat": -0.09211632093552957,
+          "df": 3.7074911617886492,
+          "p_value_two_sided": 0.9313655620567993,
+          "significant_5pct": false
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 3,
+          "n_no_points": 3,
+          "U": 3.0,
+          "z": -0.6546536707079772,
+          "p_value_two_sided": 0.5126907602619235,
+          "significant_5pct": false
+        }
+      },
+      "all": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 7,
+          "mean": -0.03874746882208955,
+          "sd": 0.05354376501418549,
+          "mu": 0.0,
+          "t_stat": -1.9146237925054,
+          "df": 6.0,
+          "p_value_two_sided": 0.10403877985914799,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "mean_points": 0.06509818715686742,
+          "mean_no_points": 0.10384565597895698,
+          "diff": -0.038747468822089556,
+          "t_stat": -2.28955098324838,
+          "df": 11.791046095905733,
+          "p_value_two_sided": 0.04132348749010883,
+          "significant_5pct": true
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "U": 9.0,
+          "z": -1.9805173514998136,
+          "p_value_two_sided": 0.04764542558436191,
+          "significant_5pct": true
+        },
+        "delta_underlying_one_sample_t": {
+          "ok": true,
+          "n": 7,
+          "mean": -0.04124036993781893,
+          "sd": 0.06416921234916725,
+          "mu": 0.0,
+          "t_stat": -1.7003755981615871,
+          "df": 6.0,
+          "p_value_two_sided": 0.13996705854924874,
+          "significant_5pct": false
+        },
+        "underlying_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "mean_points": 0.0279126201018434,
+          "mean_no_points": 0.06915299003966234,
+          "diff": -0.04124036993781894,
+          "t_stat": -2.1979120109975714,
+          "df": 8.969889335649368,
+          "p_value_two_sided": 0.055627129681905564,
+          "significant_5pct": false
+        },
+        "underlying_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "U": 7.0,
+          "z": -2.23606797749979,
+          "p_value_two_sided": 0.0253473186774682,
+          "significant_5pct": true
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 7,
+          "mean": 0.002492901115729384,
+          "sd": 0.05409006884358283,
+          "mu": 0.0,
+          "t_stat": 0.12193728971520604,
+          "df": 6.0,
+          "p_value_two_sided": 0.9069301614551212,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "mean_points": 0.03718556705502402,
+          "mean_no_points": 0.03469266593929465,
+          "diff": 0.0024929011157293762,
+          "t_stat": 0.14032843916636206,
+          "df": 11.236586750603017,
+          "p_value_two_sided": 0.8908844355433106,
+          "significant_5pct": false
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 7,
+          "n_no_points": 7,
+          "U": 20.0,
+          "z": -0.5749889084999459,
+          "p_value_two_sided": 0.5652987983097892,
+          "significant_5pct": false
+        }
+      },
+      "all_nonzero_underlying": {
+        "delta_implied_one_sample_t": {
+          "ok": true,
+          "n": 4,
+          "mean": -0.009719912467148865,
+          "sd": 0.04986513995196134,
+          "mu": 0.0,
+          "t_stat": -0.38984799707822954,
+          "df": 3.0,
+          "p_value_two_sided": 0.7226785353987637,
+          "significant_5pct": false
+        },
+        "implied_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "mean_points": 0.0708553886899923,
+          "mean_no_points": 0.08057530115714118,
+          "diff": -0.009719912467148872,
+          "t_stat": -0.5043906551453554,
+          "df": 4.142350220863325,
+          "p_value_two_sided": 0.6396392806126684,
+          "significant_5pct": false
+        },
+        "implied_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "U": 5.0,
+          "z": -0.8660254037844387,
+          "p_value_two_sided": 0.38647623077123283,
+          "significant_5pct": false
+        },
+        "delta_underlying_one_sample_t": {
+          "ok": true,
+          "n": 4,
+          "mean": -0.0052715414194439945,
+          "sd": 0.042471578475429636,
+          "mu": 0.0,
+          "t_stat": -0.24823854486565175,
+          "df": 3.0,
+          "p_value_two_sided": 0.8199721219270748,
+          "significant_5pct": false
+        },
+        "underlying_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "mean_points": 0.042967185177764954,
+          "mean_no_points": 0.048238726597208945,
+          "diff": -0.005271541419443991,
+          "t_stat": -0.29615269704788727,
+          "df": 4.110530375270722,
+          "p_value_two_sided": 0.7814754826024274,
+          "significant_5pct": false
+        },
+        "underlying_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "U": 4.0,
+          "z": -1.1547005383792517,
+          "p_value_two_sided": 0.24821307898992373,
+          "significant_5pct": false
+        },
+        "delta_gap_one_sample_t": {
+          "ok": true,
+          "n": 4,
+          "mean": -0.004448371047704887,
+          "sd": 0.019406243289666055,
+          "mu": 0.0,
+          "t_stat": -0.45844741625739305,
+          "df": 3.0,
+          "p_value_two_sided": 0.6778025075387906,
+          "significant_5pct": false
+        },
+        "gap_welch_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "mean_points": 0.027888203512227355,
+          "mean_no_points": 0.03233657455993224,
+          "diff": -0.004448371047704885,
+          "t_stat": -0.26440725880501764,
+          "df": 5.936940559516238,
+          "p_value_two_sided": 0.8004051846062353,
+          "significant_5pct": false
+        },
+        "gap_mann_whitney_on_vs_off": {
+          "ok": true,
+          "n_points": 4,
+          "n_no_points": 4,
+          "U": 7.0,
+          "z": -0.2886751345948129,
+          "p_value_two_sided": 0.7728299926844475,
+          "significant_5pct": false
+        }
+      }
+    },
+    "caveat": "Unit = flip \u00d7 DTE bucket (mean over days on each leg). Delta = points-on \u2212 points-off. Flips are not i.i.d.; p-values are descriptive. Pendle flags are current listings only.",
+    "pairs": [
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USD3",
+        "chain_id": 1,
+        "bucket": "200-400",
+        "points_on_expiry": "2027-07-15",
+        "points_off_expiry": "2026-12-17",
+        "n_days_on": 24,
+        "n_days_off": 13,
+        "mean_implied_on": 0.1165740025362489,
+        "mean_implied_off": 0.06250320598130948,
+        "delta_implied": 0.05407079655493942,
+        "mean_underlying_on": 0.056306134493798794,
+        "mean_underlying_off": 3.3210272139154555e-11,
+        "delta_underlying": 0.05630613446058852,
+        "zero_underlying_days_on": 0,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.0602678680424501,
+        "mean_gap_off": 0.06250320594809922,
+        "delta_gap": -0.002235337905649115
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USDS",
+        "chain_id": 1,
+        "bucket": "14-60",
+        "points_on_expiry": "2025-08-14",
+        "points_off_expiry": "2025-03-27",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.052681987280396976,
+        "mean_implied_off": 0.10873485241007401,
+        "delta_implied": -0.05605286512967703,
+        "mean_underlying_on": 0.0,
+        "mean_underlying_off": 0.10864170493955354,
+        "delta_underlying": -0.10864170493955354,
+        "zero_underlying_days_on": 46,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.052681987280396976,
+        "mean_gap_off": 9.314747052049329e-05,
+        "delta_gap": 0.052588839809876484
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "USDS",
+        "chain_id": 1,
+        "bucket": "60-120",
+        "points_on_expiry": "2025-08-14",
+        "points_off_expiry": "2025-03-27",
+        "n_days_on": 34,
+        "n_days_off": 60,
+        "mean_implied_on": 0.08377735941677873,
+        "mean_implied_off": 0.14752496725539768,
+        "delta_implied": -0.06374760783861895,
+        "mean_underlying_on": 0.0,
+        "mean_underlying_off": 0.13715110024454058,
+        "delta_underlying": -0.13715110024454058,
+        "zero_underlying_days_on": 34,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.08377735941677873,
+        "mean_gap_off": 0.01037386701085709,
+        "delta_gap": 0.07340349240592164
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "vkHYPE",
+        "chain_id": 999,
+        "bucket": "14-60",
+        "points_on_expiry": "2026-03-19",
+        "points_off_expiry": "2025-11-13",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.03685505402636487,
+        "mean_implied_off": 0.10075452235432684,
+        "delta_implied": -0.06389946832796198,
+        "mean_underlying_on": 0.026457266552949492,
+        "mean_underlying_off": 0.05789216933660913,
+        "delta_underlying": -0.03143490278365964,
+        "zero_underlying_days_on": 0,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.010397787473415373,
+        "mean_gap_off": 0.04286235301771774,
+        "delta_gap": -0.03246456554430237
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "vkHYPE",
+        "chain_id": 999,
+        "bucket": "60-120",
+        "points_on_expiry": "2026-03-19",
+        "points_off_expiry": "2025-11-13",
+        "n_days_on": 60,
+        "n_days_off": 34,
+        "mean_implied_on": 0.03580640864092707,
+        "mean_implied_off": 0.14835856755866245,
+        "delta_implied": -0.11255215891773537,
+        "mean_underlying_on": 0.023519600001844006,
+        "mean_underlying_off": 0.04532321870470646,
+        "delta_underlying": -0.021803618702862453,
+        "zero_underlying_days_on": 1,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.012286808639083073,
+        "mean_gap_off": 0.10303534885395596,
+        "delta_gap": -0.09074854021487289
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "xHYPE",
+        "chain_id": 999,
+        "bucket": "14-60",
+        "points_on_expiry": "2026-05-28",
+        "points_off_expiry": "2026-02-26",
+        "n_days_on": 46,
+        "n_days_off": 46,
+        "mean_implied_on": 0.07923303401273377,
+        "mean_implied_off": 0.07946288414640333,
+        "delta_implied": -0.0002298501336695652,
+        "mean_underlying_on": 0.05340234597707907,
+        "mean_underlying_off": 0.06396962947302962,
+        "delta_underlying": -0.010567283495950548,
+        "zero_underlying_days_on": 0,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.02583068803565469,
+        "mean_gap_off": 0.015493254673373735,
+        "delta_gap": 0.010337433362280954
+      },
+      {
+        "direction": "OFF\u2192ON",
+        "name": "xHYPE",
+        "chain_id": 999,
+        "bucket": "60-120",
+        "points_on_expiry": "2026-05-28",
+        "points_off_expiry": "2026-02-26",
+        "n_days_on": 28,
+        "n_days_off": 28,
+        "mean_implied_on": 0.0507594641846217,
+        "mean_implied_off": 0.07958059214652503,
+        "delta_implied": -0.028821127961903337,
+        "mean_underlying_on": 0.03570299368723245,
+        "mean_underlying_off": 0.07109310754598676,
+        "delta_underlying": -0.03539011385875431,
+        "zero_underlying_days_on": 0,
+        "zero_underlying_days_off": 0,
+        "mean_gap_on": 0.015056470497389254,
+        "mean_gap_off": 0.008487484600538275,
+        "delta_gap": 0.006568985896850978
+      }
+    ],
+    "summary": [
+      {
+        "bucket": "14-60",
+        "n_pairs": 3,
+        "n_flips": 3,
+        "mean_delta_implied": -0.040060727863769525,
+        "median_delta_implied": -0.05605286512967703,
+        "mean_implied_on": 0.0562566917731652,
+        "mean_implied_off": 0.09631741963693473,
+        "mean_delta_underlying": -0.050214630406387906,
+        "median_delta_underlying": -0.03143490278365964,
+        "mean_underlying_on": 0.026619870843342854,
+        "mean_underlying_off": 0.07683450124973076,
+        "mean_delta_gap": 0.010153902542618358,
+        "median_delta_gap": 0.010337433362280954,
+        "mean_gap_on": 0.02963682092982235,
+        "mean_gap_off": 0.01948291838720399
+      },
+      {
+        "bucket": "200-400",
+        "n_pairs": 1,
+        "n_flips": 1,
+        "mean_delta_implied": 0.05407079655493942,
+        "median_delta_implied": 0.05407079655493942,
+        "mean_implied_on": 0.1165740025362489,
+        "mean_implied_off": 0.06250320598130948,
+        "mean_delta_underlying": 0.05630613446058852,
+        "median_delta_underlying": 0.05630613446058852,
+        "mean_underlying_on": 0.056306134493798794,
+        "mean_underlying_off": 3.3210272139154555e-11,
+        "mean_delta_gap": -0.002235337905649115,
+        "median_delta_gap": -0.002235337905649115,
+        "mean_gap_on": 0.0602678680424501,
+        "mean_gap_off": 0.06250320594809922
+      },
+      {
+        "bucket": "60-120",
+        "n_pairs": 3,
+        "n_flips": 3,
+        "mean_delta_implied": -0.06837363157275256,
+        "median_delta_implied": -0.06374760783861895,
+        "mean_implied_on": 0.05678107741410917,
+        "mean_implied_off": 0.12515470898686173,
+        "mean_delta_underlying": -0.06478161093538579,
+        "median_delta_underlying": -0.03539011385875431,
+        "mean_underlying_on": 0.019740864563025484,
+        "mean_underlying_off": 0.08452247549841126,
+        "mean_delta_gap": -0.0035920206373667544,
+        "median_delta_gap": 0.006568985896850978,
+        "mean_gap_on": 0.037040212851083686,
+        "mean_gap_off": 0.040632233488450444
+      },
+      {
+        "bucket": "all",
+        "n_pairs": 7,
+        "n_flips": 4,
+        "mean_delta_implied": -0.03874746882208955,
+        "median_delta_implied": -0.05605286512967703,
+        "mean_implied_on": 0.06509818715686742,
+        "mean_implied_off": 0.10384565597895698,
+        "mean_delta_underlying": -0.04124036993781893,
+        "median_delta_underlying": -0.03143490278365964,
+        "mean_underlying_on": 0.0279126201018434,
+        "mean_underlying_off": 0.06915299003966234,
+        "mean_delta_gap": 0.002492901115729384,
+        "median_delta_gap": 0.006568985896850978,
+        "mean_gap_on": 0.03718556705502402,
+        "mean_gap_off": 0.03469266593929465
+      },
+      {
+        "bucket": "all_nonzero_underlying",
+        "n_pairs": 4,
+        "n_flips": 3,
+        "mean_delta_implied": -0.009719912467148865,
+        "median_delta_implied": -0.014525489047786451,
+        "mean_implied_on": 0.0708553886899923,
+        "mean_implied_off": 0.08057530115714118,
+        "mean_delta_underlying": -0.0052715414194439945,
+        "median_delta_underlying": -0.021001093139805093,
+        "mean_underlying_on": 0.042967185177764954,
+        "mean_underlying_off": 0.048238726597208945,
+        "mean_delta_gap": -0.004448371047704887,
+        "median_delta_gap": 0.0021668239956009316,
+        "mean_gap_on": 0.027888203512227355,
+        "mean_gap_off": 0.03233657455993224
+      }
+    ],
+    "failures": [
+      {
+        "name": "USDe",
+        "chain_id": 1,
+        "from_expiry": "2024-04-04",
+        "to_expiry": "2024-07-25",
+        "error": "no shared DTE bucket with \u22658 days (on n=83, off n=0)"
+      }
+    ]
+  }
+}

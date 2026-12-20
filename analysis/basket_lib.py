@@ -12,9 +12,11 @@ stay in the catalog only. A yield-bearing stable that broke (USD0++, xUSD,
 sUSDX, sUSDe) stays in the tape.
 
 Daily fields come from Pendle ``/historical-data``. ``ptPrice`` is the PT price
-in accounting-asset units (pulls toward 1). ``syPrice`` is the SY oracle.
-Dollar mark ≈ ptPrice × syPrice. AMM bid proxy ≈ totalSy × syPrice (SY sitting
-in the pool), not a limit-order book and not a convert quote.
+in accounting-asset units (pulls toward 1). ``syPrice`` is the SY's USD price,
+which already accrues the underlying yield. Dollar mark = ptPrice × syPrice /
+er_index, where er_index compounds the daily ``underlyingApy`` (the SY exchange
+rate in asset terms) from the first print. AMM bid proxy ≈ totalSy × syPrice
+(SY sitting in the pool), not a limit-order book and not a convert quote.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from backtest_lib import (
@@ -44,7 +47,7 @@ PARKED_MIN_PRIOR_MATURITIES = 2
 # Same opportunity screen as analysis/01a_live_pt_universe.ipynb.
 SCREEN_MIN_DTE = 30.0
 SCREEN_MIN_TVL_USD = 1_000_000.0
-SCREEN_MIN_GAP = 0.02
+SCREEN_MIN_GAP = 0.01
 SCREEN_MAX_UNDERLYING = 0.15
 
 # Distress screens (flags only).
@@ -508,15 +511,25 @@ def pull_tapes(
 def _with_dte(hist: pd.DataFrame, expiry: pd.Timestamp) -> pd.DataFrame:
     d = hist.copy()
     d["timestamp"] = pd.to_datetime(d["timestamp"], utc=True)
+    d = d.sort_values("timestamp").reset_index(drop=True)
     if pd.notna(expiry):
         d["days_to_expiry"] = (expiry - d["timestamp"]).dt.total_seconds() / 86400.0
     else:
         d["days_to_expiry"] = pd.NA
-    for col in ("ptPrice", "syPrice", "impliedApy", "tvl", "totalSy"):
+    for col in ("ptPrice", "syPrice", "impliedApy", "underlyingApy", "tvl", "totalSy"):
         if col in d.columns:
             d[col] = pd.to_numeric(d[col], errors="coerce")
+    if "underlyingApy" in d.columns:
+        # PT is quoted in the accounting asset; syPrice also carries the SY's accrual
+        # against that asset, so strip it out or the yield is counted twice.
+        u = d["underlyingApy"].clip(lower=-0.5).fillna(0.0)
+        step_days = d["timestamp"].diff().dt.total_seconds().fillna(0.0) / 86400.0
+        log_growth = (np.log1p(u.shift(1).fillna(0.0)) * step_days / 365.0).cumsum()
+        d["er_index"] = np.exp(log_growth)
+    else:
+        d["er_index"] = 1.0
     if "ptPrice" in d.columns and "syPrice" in d.columns:
-        d["dollar_mark"] = d["ptPrice"] * d["syPrice"]
+        d["dollar_mark"] = d["ptPrice"] * d["syPrice"] / d["er_index"]
     if "totalSy" in d.columns and "syPrice" in d.columns:
         d["bid_usd"] = d["totalSy"] * d["syPrice"]
     return d
@@ -584,8 +597,10 @@ def performance_row(meta: pd.Series, hist: pd.DataFrame) -> dict[str, Any]:
     pt_exit = float(exit_row["ptPrice"])
     sy_entry = float(entry["syPrice"]) if pd.notna(entry.get("syPrice")) else None
     sy_exit = float(exit_row["syPrice"]) if pd.notna(exit_row.get("syPrice")) else None
-    dollar_entry = pt_entry * sy_entry if sy_entry not in (None, 0) else None
-    dollar_exit = pt_exit * sy_exit if sy_exit not in (None, 0) else None
+    dollar_entry = float(entry["dollar_mark"]) if pd.notna(entry.get("dollar_mark")) else None
+    dollar_exit = float(exit_row["dollar_mark"]) if pd.notna(exit_row.get("dollar_mark")) else None
+    accounting_return = (pt_exit / pt_entry - 1.0) if pt_entry else None
+    dollar_return = (dollar_exit / dollar_entry - 1.0) if dollar_entry and dollar_exit else None
     bid = d["bid_usd"] if "bid_usd" in d.columns else pd.Series(dtype=float)
     tvl = d["tvl"] if "tvl" in d.columns else pd.Series(dtype=float)
     implied = d["impliedApy"] if "impliedApy" in d.columns else pd.Series(dtype=float)
@@ -611,8 +626,13 @@ def performance_row(meta: pd.Series, hist: pd.DataFrame) -> dict[str, Any]:
         "sy_exit": sy_exit,
         "sy_min": float(d["syPrice"].min()) if "syPrice" in d.columns and d["syPrice"].notna().any() else None,
         "sy_median": float(d["syPrice"].median()) if "syPrice" in d.columns and d["syPrice"].notna().any() else None,
-        "accounting_return": (pt_exit / pt_entry - 1.0) if pt_entry else None,
-        "dollar_return": (dollar_exit / dollar_entry - 1.0) if dollar_entry and dollar_exit else None,
+        "accounting_return": accounting_return,
+        "dollar_return": dollar_return,
+        "asset_drift": (
+            (1.0 + dollar_return) / (1.0 + accounting_return) - 1.0
+            if dollar_return is not None and accounting_return is not None
+            else None
+        ),
         "max_dd_dollar": _peak_dd(path["dollar_mark"]) if "dollar_mark" in path.columns else None,
         "max_dd_sy": _peak_dd(d["syPrice"]) if "syPrice" in d.columns else None,
         "implied_entry": float(entry["impliedApy"]) if pd.notna(entry.get("impliedApy")) else None,
@@ -727,16 +747,33 @@ def _forward_from_entry(d: pd.DataFrame, entry_ts: pd.Timestamp) -> dict[str, An
     held = path.loc[(path["timestamp"] >= entry["timestamp"]) & (path["timestamp"] <= exit_row["timestamp"])]
     pt_entry = float(entry["ptPrice"]) if pd.notna(entry.get("ptPrice")) else None
     pt_exit = float(exit_row["ptPrice"])
-    sy_entry = float(entry["syPrice"]) if pd.notna(entry.get("syPrice")) else None
-    sy_exit = float(exit_row["syPrice"]) if pd.notna(exit_row.get("syPrice")) else None
-    dollar_entry = pt_entry * sy_entry if pt_entry and sy_entry else None
-    dollar_exit = pt_exit * sy_exit if sy_exit else None
+    dollar_entry = float(entry["dollar_mark"]) if pd.notna(entry.get("dollar_mark")) else None
+    dollar_exit = float(exit_row["dollar_mark"]) if pd.notna(exit_row.get("dollar_mark")) else None
+    accounting_return = (pt_exit / pt_entry - 1.0) if pt_entry else None
+    dollar_return = (dollar_exit / dollar_entry - 1.0) if dollar_entry and dollar_exit else None
+    hold_days = float((exit_row["timestamp"] - entry["timestamp"]).total_seconds() / 86400.0)
     return {
         "ok": True,
         "exit_date": str(exit_row["timestamp"])[:10],
         "exit_dte": float(exit_row["days_to_expiry"]),
-        "accounting_return": (pt_exit / pt_entry - 1.0) if pt_entry else None,
-        "dollar_return": (dollar_exit / dollar_entry - 1.0) if dollar_entry and dollar_exit else None,
+        "hold_days": hold_days,
+        "accounting_return": accounting_return,
+        "dollar_return": dollar_return,
+        "asset_drift": (
+            (1.0 + dollar_return) / (1.0 + accounting_return) - 1.0
+            if dollar_return is not None and accounting_return is not None
+            else None
+        ),
+        "accounting_return_ann": (
+            (1.0 + accounting_return) ** (365.0 / hold_days) - 1.0
+            if accounting_return is not None and accounting_return > -1.0 and hold_days >= 7
+            else None
+        ),
+        "dollar_return_ann": (
+            (1.0 + dollar_return) ** (365.0 / hold_days) - 1.0
+            if dollar_return is not None and dollar_return > -1.0 and hold_days >= 7
+            else None
+        ),
         "max_dd_dollar": _peak_dd(held["dollar_mark"]) if "dollar_mark" in held.columns else None,
         "max_dd_sy_forward": _peak_dd(held["syPrice"]) if "syPrice" in held.columns else None,
     }
@@ -812,3 +849,186 @@ def screen_spells(targets: pd.DataFrame) -> pd.DataFrame:
         out.attrs["n_with_tape"] = n_with_tape
         cache_write_csv("pt_screen_spells", out)
     return out
+
+
+ASSET_DRIFT_FLAG = -0.01
+GAP_BANDS = (0.01, 0.02, 0.04, 0.08, 10.0)
+GAP_BAND_LABELS = ("1–2pp", "2–4pp", "4–8pp", "8pp+")
+
+
+def first_pass_trades(spells: pd.DataFrame) -> pd.DataFrame:
+    """One trade per market: buy on the first screen pass, hold to the last print ≥7 DTE."""
+    if spells is None or spells.empty:
+        return pd.DataFrame()
+    priced = spells.loc[spells["ok"].astype(bool)].copy()
+    priced["entry_date"] = pd.to_datetime(priced["entry_date"], utc=True)
+    priced["exit_date"] = pd.to_datetime(priced["exit_date"], utc=True)
+    first = (
+        priced.sort_values("entry_date")
+        .groupby(["chain_id", "address"], as_index=False)
+        .head(1)
+        .copy()
+    )
+    first["expired"] = first["expired"].astype(bool)
+    first["gap_band"] = pd.cut(
+        first["entry_gap"], list(GAP_BANDS), right=False, labels=list(GAP_BAND_LABELS)
+    )
+    first["asset_loss_flag"] = pd.to_numeric(first["asset_drift"], errors="coerce") <= ASSET_DRIFT_FLAG
+    first["rate_capture_pp"] = first["accounting_return_ann"] - first["entry_implied"]
+    return first.reset_index(drop=True)
+
+
+def _dist(s: pd.Series) -> dict[str, float]:
+    s = pd.to_numeric(s, errors="coerce").dropna()
+    if s.empty:
+        return {}
+    return {
+        "mean": float(s.mean()),
+        "median": float(s.median()),
+        "p5": float(s.quantile(0.05)),
+        "p25": float(s.quantile(0.25)),
+        "p75": float(s.quantile(0.75)),
+        "p95": float(s.quantile(0.95)),
+        "min": float(s.min()),
+        "max": float(s.max()),
+    }
+
+
+def strategy_return_summary(trades: pd.DataFrame) -> pd.DataFrame:
+    """Distribution of finished first-pass trades, locked-rate vs USD terms."""
+    fin = trades.loc[trades["expired"]]
+    rows = []
+    for label, col in (
+        ("Entry implied APR (locked rate)", "entry_implied"),
+        ("PT return, asset terms (annualised)", "accounting_return_ann"),
+        ("PT return, USD terms (annualised)", "dollar_return_ann"),
+        ("PT return, USD terms (holding period)", "dollar_return"),
+        ("Asset drift over the hold", "asset_drift"),
+        ("Worst USD drawdown during the hold", "max_dd_dollar"),
+    ):
+        rows.append({"measure": label, **_dist(fin[col])})
+    out = pd.DataFrame(rows)
+    out.attrs["n"] = int(len(fin))
+    out.attrs["n_loss"] = int((fin["dollar_return"] < 0).sum())
+    out.attrs["n_asset_flag"] = int(fin["asset_loss_flag"].sum())
+    out.attrs["median_hold_days"] = float(fin["hold_days"].median())
+    out.attrs["median_entry_dte"] = float(fin["entry_dte"].median())
+    out.attrs["median_rate_capture_pp"] = float(fin["rate_capture_pp"].median())
+    return out
+
+
+def gap_band_table(trades: pd.DataFrame) -> pd.DataFrame:
+    fin = trades.loc[trades["expired"]]
+    return (
+        fin.groupby("gap_band", observed=True)
+        .agg(
+            n=("dollar_return", "size"),
+            median_entry_implied=("entry_implied", "median"),
+            median_usd_ann=("dollar_return_ann", "median"),
+            p5_usd_ann=("dollar_return_ann", lambda s: s.quantile(0.05)),
+            n_loss=("dollar_return", lambda s: int((s < 0).sum())),
+            n_asset_flag=("asset_loss_flag", "sum"),
+        )
+        .reset_index()
+    )
+
+
+def typical_trade(trades: pd.DataFrame) -> pd.Series:
+    """Finished trade whose annualised USD return sits closest to the median."""
+    fin = trades.loc[trades["expired"]].dropna(subset=["dollar_return_ann"])
+    med = fin["dollar_return_ann"].median()
+    return fin.loc[(fin["dollar_return_ann"] - med).abs().idxmin()]
+
+
+def poor_scenarios(trades: pd.DataFrame, n: int = 12) -> pd.DataFrame:
+    """Worst finished trades by USD holding-period return, with the driver."""
+    fin = trades.loc[trades["expired"]].sort_values("dollar_return").head(n).copy()
+
+    def _driver(r: pd.Series) -> str:
+        if r["asset_drift"] is not None and r["asset_drift"] <= ASSET_DRIFT_FLAG:
+            return "asset value fell (SY USD price under its accrual)"
+        if r["entry_implied"] < 0.06:
+            return "low locked rate"
+        return "short hold / low rate"
+
+    fin["driver"] = fin.apply(_driver, axis=1)
+    return fin
+
+
+def plot_strategy_returns(trades: pd.DataFrame, *, save_path: Path | None = None):
+    import matplotlib.pyplot as plt
+
+    fin = trades.loc[trades["expired"]].dropna(subset=["dollar_return_ann"]).copy()
+    flag = fin["asset_loss_flag"].fillna(False)
+    ann = fin["dollar_return_ann"] * 100
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9))
+
+    ax = axes[0, 0]
+    clipped = ann.clip(-35, 60)
+    bins = list(range(-35, 62, 2))
+    ax.hist(clipped[~flag], bins=bins, color="#2f5d8c", alpha=0.85, label="asset held value")
+    ax.hist(clipped[flag], bins=bins, color="#c45c26", alpha=0.9, label="asset value fell ≥1%")
+    for q, ls, lab in ((0.5, "-", "median"), (0.05, ":", "5th pct")):
+        v = ann.quantile(q)
+        ax.axvline(v, color="k", ls=ls, lw=1, label=f"{lab} {v:.1f}%")
+    ax.axvline(0, color="#8c4a3a", lw=0.8)
+    ax.set_title("Annualised USD return per trade (first pass, held to ≥7 DTE)")
+    ax.set_xlabel("% p.a. (clipped to −35…60)")
+    ax.set_ylabel("trades")
+    ax.legend(fontsize=8)
+
+    ax = axes[0, 1]
+    x = fin["entry_implied"] * 100
+    ax.scatter(x[~flag], ann[~flag], s=14, color="#2f5d8c", alpha=0.7)
+    ax.scatter(x[flag], ann[flag], s=26, color="#c45c26", alpha=0.95)
+    ax.plot([0, 50], [0, 50], color="grey", lw=0.8, ls="--", label="return = locked rate")
+    for _, r in fin.loc[fin["dollar_return"] < 0].iterrows():
+        ax.annotate(
+            str(r["name"]),
+            (r["entry_implied"] * 100, r["dollar_return_ann"] * 100),
+            xytext=(4, -3),
+            textcoords="offset points",
+            fontsize=7,
+        )
+    ax.set_xlim(0, 50)
+    ax.set_ylim(-35, 60)
+    n_out = int(((x > 50) | (ann > 60)).sum())
+    if n_out:
+        ax.text(0.98, 0.02, f"{n_out} trade(s) above axis limits", transform=ax.transAxes,
+                ha="right", fontsize=7, color="grey")
+    ax.set_xlabel("entry implied APR (locked rate), %")
+    ax.set_ylabel("realised USD return, % p.a.")
+    ax.set_title("Realised return vs rate locked at entry")
+    ax.legend(fontsize=8)
+
+    ax = axes[1, 0]
+    ax.scatter(fin.loc[~flag, "entry_date"], ann[~flag], s=14, color="#2f5d8c", alpha=0.7)
+    ax.scatter(fin.loc[flag, "entry_date"], ann[flag], s=26, color="#c45c26", alpha=0.95)
+    q = fin.set_index("entry_date")["dollar_return_ann"].resample("QE").median() * 100
+    ax.plot(q.index, q.values, color="k", lw=1.5, marker="o", ms=3, label="quarterly median")
+    ax.axhline(0, color="#8c4a3a", lw=0.8)
+    ax.set_ylim(-35, 60)
+    ax.set_title("Return by entry date")
+    ax.set_ylabel("% p.a.")
+    ax.legend(fontsize=8)
+
+    ax = axes[1, 1]
+    bands = gap_band_table(trades)
+    ax.bar(bands["gap_band"].astype(str), bands["median_usd_ann"] * 100, color="#6b8f71", label="median")
+    ax.scatter(bands["gap_band"].astype(str), bands["p5_usd_ann"] * 100, color="#c45c26", zorder=3, label="5th pct")
+    for i, r in bands.iterrows():
+        ax.text(i, r["median_usd_ann"] * 100 + 0.5, f"n={int(r['n'])}", ha="center", fontsize=8)
+    ax.axhline(0, color="#8c4a3a", lw=0.8)
+    ax.set_title("Return by entry gap (implied − underlying)")
+    ax.set_ylabel("USD return, % p.a.")
+    ax.legend(fontsize=8)
+
+    fig.suptitle(
+        f"Historical 01a screen at {SCREEN_MIN_GAP * 100:.0f}pp gap — {len(fin)} finished trades",
+        y=1.0,
+        fontsize=13,
+    )
+    fig.tight_layout()
+    if save_path is not None:
+        fig.savefig(save_path, dpi=130, bbox_inches="tight")
+    return fig
