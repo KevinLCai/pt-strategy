@@ -1,4 +1,4 @@
-"""Data pull for notebook 06c — PT basket tapes, performance, credit flags.
+"""Data pull for notebook 03c — PT basket tapes, performance, credit flags.
 
 Strategy rules are not applied here. Every market stays in the catalog and, if
 it is in the tape universe, in the performance table. Credit incidents and

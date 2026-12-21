@@ -1,7 +1,7 @@
-"""Backtest helpers for notebook 06.
+"""Backtest helpers for notebooks 06a and 03b.
 
-Q1 — Do incentive / points programmes coincide with richer PT fixed yields?
-Q2 — How did prior Arbitrum PT-sUSDai markets behave (HTM / entry timing)?
+Q1 (06a) — Do incentive / points programmes coincide with richer PT fixed yields?
+Q2 (03b) — How did prior Arbitrum PT-sUSDai markets behave (HTM / entry timing)?
 
 All remote pulls cache under data/backtest/. Failures surface as errors — no silent fills.
 """
@@ -1541,7 +1541,7 @@ def plot_susdai_premium_gap(
 
     The gap is impliedApy − underlyingApy: the premium for holding the PT
     instead of sUSDai. Days inside `min_dte` and implied above `max_implied`
-    are dropped, matching the other 06b charts.
+    are dropped, matching the other 03b charts.
 
     `handoff` is the calendar date Allo Season 3 started (Season 2 stopped
     accruing at 23:59 UTC the day before). It is a reference line, not a

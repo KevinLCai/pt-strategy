@@ -5,16 +5,16 @@ Pendle PT risk premium strategy.
 | Notebook | Purpose |
 | --- | --- |
 | `analysis/01a_live_pt_universe.ipynb` | Live Pendle YB-stablecoin screen |
-| `analysis/01b_qualifying.ipynb` | Two-tier qualify / reject underwriting |
+| `analysis/01b_qualifying.ipynb` | Two-tier underwriting — hard filters plus a scorecard, verdict qualify / review / reject |
 | `analysis/03a_susdai_return_calculation.ipynb` | Memo §3 Return — net APR / implied / entry & maturity exit slippage |
 | `analysis/03b_susdai_return_history.ipynb` | PT-sUSDai history — implied vs underlying APR, premium and gap, performance summary, entry timing by days to expiry |
+| `analysis/03c_backtest.ipynb` | Memo §3 Backtest — yield-bearing universe screen (1pp gap) replayed on past days: strategy returns, typical and poor trades, then the sUSDai spells |
 | `analysis/04a_risk_management.ipynb` | Risk management — credit, liquidity rules, smart contract (live capacity → 05) |
 | `analysis/04b_susdai_credit.ipynb` | sUSDai credit — balance sheet, loan-book concentration, loss stress on $250k, maturity liquidity, verdict |
 | `analysis/05_susdai_capacity.ipynb` | Memo §5 Capacity — float share, ask depth, LOB, exit ladders, holders |
 | `analysis/06a_incentive_premium.ipynb` | Stats — do incentive/points programmes create a PT premium? Cross-section plus introduce / remove studies |
-| `analysis/06b_backtest.ipynb` | Yield-bearing universe screen (1pp gap) replayed on past days — strategy returns, typical and poor trades, then the sUSDai spells |
 
-Helpers: `analysis/susdai.py` (memo), `analysis/backtest_lib.py` and `analysis/basket_lib.py` (backtests, stats), `analysis/usdai_credit.py` (04b credit), `analysis/underwriting_lib.py`, `analysis/position_memo_lib.py`. Cached pulls + CSVs: `data/susdai/`, `data/backtest/`.
+Helpers: `analysis/susdai.py` (memo), `analysis/backtest_lib.py` and `analysis/basket_lib.py` (backtests, stats), `analysis/usdai_credit.py` (04b credit), `analysis/underwriting_lib.py` (01b scorecard). Cached pulls + CSVs: `data/susdai/`, `data/backtest/`.
 
 DISCLAIMER - Use of AI tools:
 - Grok Bot was used to review the pitch document, refining the investment thesis and researching facts regarding issuers. I have included citations and links to the memo that support the underlying evidence rather than blindly trusting the AI.
